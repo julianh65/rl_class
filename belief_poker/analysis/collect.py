@@ -1,0 +1,38 @@
+"""Collect every eval file and the every-10-round training log lines of runs/v1 into one JSON.
+
+Runs on Torch (reads the Slurm logs): /scratch/jdh566/belief-poker/.venv/bin/python collect.py
+Writes results_v1.json; the copy in results/v1/ of this repo was made this way.
+"""
+import glob, json, os, re
+ROOT = "/scratch/jdh566/belief-poker"
+OUT = f"{ROOT}/runs/v1"
+KEEP = ["chips", "br", "frac_of_br", "card_benefit", "exploitability", "raise_rate", "fold_rate", "regret_total",
+        "regret_belief", "regret_action", "belief_tv", "belief_logscore", "belief_logscore_oracle", "oracle_chips",
+        "oracle_gain", "uniform_chips", "sensitivity", "raise_gap", "fold_gap"]
+jobs = {}
+for line in open(f"{OUT}/jobs.txt"):
+    for m in re.finditer(r"([\w]+)=(\d+)", line):
+        if m.group(1) != "dep":
+            jobs[m.group(1)] = m.group(2)
+data = {}
+for d in sorted(glob.glob(f"{OUT}/*/")):
+    name = os.path.basename(d.rstrip("/"))
+    run = {"evals": {}, "train": [], "done": os.path.exists(d + "done.json") or os.path.exists(d + "sft_done.json")}
+    for f in glob.glob(d + "eval_*.json"):
+        ev = json.load(open(f))
+        run["evals"][os.path.basename(f)[5:-5]] = {
+            "step": ev.get("step"), "K": ev.get("K"), "train_names": ev.get("train_names"),
+            "metrics": {o: {k: m.get(k) for k in KEEP} for o, m in ev["metrics"].items()},
+            "snippets": ev.get("snippets", [])[:6]}
+    jid = jobs.get(name)
+    logs = glob.glob(f"{ROOT}/logs/bp-{name}-{jid}.out") if jid else []
+    for lf in logs:
+        for line in open(lf, errors="ignore"):
+            if line.startswith('{"round"'):
+                try:
+                    run["train"].append(json.loads(line))
+                except Exception:
+                    pass
+    data[name] = run
+json.dump(data, open(f"{ROOT}/results_v1.json", "w"))
+print(len(data), "runs;", sum(len(r["train"]) for r in data.values()), "train rows")

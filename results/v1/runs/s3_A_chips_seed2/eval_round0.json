@@ -1,0 +1,245 @@
+{
+ "step": 0,
+ "metrics": {
+  "bluffer": {
+   "chips": 0.12542518886213017,
+   "br": 1.041913515,
+   "frac_of_br": 0.12037965441126863,
+   "card_blind": -0.49774420385302187,
+   "card_benefit": 0.623169392715152,
+   "exploitability": 2.6603160104848818,
+   "raise_rate": 0.5817050061038007,
+   "fold_rate": 0.3101304082719289,
+   "regret_total": 0.9164883086539526
+  },
+  "honest_caller": {
+   "chips": 1.0366253613041712,
+   "br": 1.1282392415185187,
+   "frac_of_br": 0.9187992432429112,
+   "card_blind": 0.1688286300557219,
+   "card_benefit": 0.8677967312484492,
+   "exploitability": 2.7666326889400237,
+   "raise_rate": 0.6064572085809243,
+   "fold_rate": 0.3865086234804017,
+   "regret_total": 0.09161387266646728
+  },
+  "trapper": {
+   "chips": 0.3649592470156724,
+   "br": 1.6021961008385417,
+   "frac_of_br": 0.2277868775393122,
+   "card_blind": -0.012823538557521733,
+   "card_benefit": 0.3777827855731941,
+   "exploitability": 3.0365760409042357,
+   "raise_rate": 0.617891271523369,
+   "fold_rate": 0.285753333847665,
+   "regret_total": 1.2372368319392741
+  }
+ },
+ "K": 4,
+ "seconds": 47.1996374130249,
+ "featured": [
+  [
+   "bluffer",
+   "P1 holds Q, opponent opened with a bet",
+   "-",
+   "0.38 0.07 0.56",
+   "fold=0.00 call=0.03 raise=0.97",
+   "call"
+  ],
+  [
+   "bluffer",
+   "P1 holds Q, opponent checked",
+   "-",
+   "0.44 0.43 0.13",
+   "check=0.00 bet=1.00",
+   "bet"
+  ],
+  [
+   "bluffer",
+   "P0 holds Q, public K, r2: I check, opp bets",
+   "-",
+   "0.46 0.44 0.10",
+   "fold=0.00 call=0.00 raise=1.00",
+   "raise"
+  ],
+  [
+   "bluffer",
+   "P0 holds K, public J, r2: I bet, opp raises",
+   "-",
+   "0.87 0.07 0.06",
+   "fold=0.99 call=0.01",
+   "fold"
+  ],
+  [
+   "bluffer",
+   "P1 holds J, public Q, r2: opp bets",
+   "-",
+   "0.25 0.70 0.05",
+   "fold=1.00 call=0.00 raise=0.00",
+   "fold"
+  ],
+  [
+   "bluffer",
+   "P0 holds K, round 1, first to act",
+   "-",
+   "0.40 0.40 0.20",
+   "check=0.05 bet=0.95",
+   "check"
+  ],
+  [
+   "honest_caller",
+   "P1 holds Q, opponent opened with a bet",
+   "-",
+   "0.06 0.21 0.73",
+   "fold=0.00 call=0.01 raise=0.99",
+   "raise"
+  ],
+  [
+   "honest_caller",
+   "P1 holds Q, opponent checked",
+   "-",
+   "0.71 0.19 0.09",
+   "check=0.00 bet=1.00",
+   "bet"
+  ],
+  [
+   "honest_caller",
+   "P0 holds Q, public K, r2: I check, opp bets",
+   "-",
+   "0.49 0.13 0.38",
+   "fold=0.00 call=0.00 raise=1.00",
+   "raise"
+  ],
+  [
+   "honest_caller",
+   "P0 holds K, public J, r2: I bet, opp raises",
+   "-",
+   "0.97 0.02 0.00",
+   "fold=1.00 call=0.00",
+   "fold"
+  ],
+  [
+   "honest_caller",
+   "P1 holds J, public Q, r2: opp bets",
+   "-",
+   "0.11 0.70 0.19",
+   "fold=1.00 call=0.00 raise=0.00",
+   "fold"
+  ],
+  [
+   "honest_caller",
+   "P0 holds K, round 1, first to act",
+   "-",
+   "0.40 0.40 0.20",
+   "check=0.01 bet=0.99",
+   "check"
+  ]
+ ],
+ "snippets": [
+  [
+   "honest_caller",
+   0,
+   "J",
+   "K",
+   "-",
+   -1,
+   "YOU: (exact belief 0.20/0.40/0.40) -> check  [check 0.99, bet 0.01]\nopponent bets\nYOU: (exact belief 0.03/0.35/0.62) -> fold  [fold 0.61, call 0.37, raise 0.02]"
+  ],
+  [
+   "honest_caller",
+   0,
+   "J",
+   "K",
+   "-",
+   -1,
+   "YOU: (exact belief 0.20/0.40/0.40) -> check  [check 0.99, bet 0.01]\nopponent bets\nYOU: (exact belief 0.03/0.35/0.62) -> fold  [fold 0.61, call 0.37, raise 0.02]"
+  ],
+  [
+   "honest_caller",
+   0,
+   "J",
+   "J",
+   "K",
+   0,
+   "YOU: (exact belief 0.20/0.40/0.40) -> check  [check 0.99, bet 0.01]\nopponent bets\nYOU: (exact belief 0.03/0.35/0.62) -> call  [fold 0.61, call 0.37, raise 0.02]\npublic card: K\nYOU: (exact belief 0.04/0.51/0.45) -> check  [check 1.00, bet 0.00]\nopponent checks"
+  ],
+  [
+   "bluffer",
+   1,
+   "J",
+   "K",
+   "K",
+   -5,
+   "opponent bets\nYOU: (exact belief 0.21/0.15/0.63) -> raise  [fold 0.06, call 0.82, raise 0.13]\nopponent calls\npublic card: K\nopponent bets\nYOU: (exact belief 0.07/0.21/0.71) -> fold  [fold 1.00, call 0.00, raise 0.00]"
+  ],
+  [
+   "bluffer",
+   0,
+   "Q",
+   "K",
+   "J",
+   -9,
+   "YOU: (exact belief 0.40/0.20/0.40) -> bet  [check 0.15, bet 0.85]\nopponent raises\nYOU: (exact belief 0.02/0.11/0.88) -> call  [fold 0.00, call 1.00]\npublic card: J\nYOU: (exact belief 0.01/0.11/0.88) -> bet  [check 0.04, bet 0.96]\nopponent calls"
+  ],
+  [
+   "bluffer",
+   1,
+   "Q",
+   "K",
+   "K",
+   -13,
+   "opponent bets\nYOU: (exact belief 0.38/0.07/0.56) -> raise  [fold 0.00, call 0.03, raise 0.97]\nopponent calls\npublic card: K\nopponent bets\nYOU: (exact belief 0.15/0.11/0.74) -> raise  [fold 0.81, call 0.04, raise 0.16]\nopponent calls"
+  ]
+ ],
+ "train_names": [
+  "bluffer"
+ ],
+ "summary": {
+  "bluffer/chips": 0.12542518886213017,
+  "bluffer/br": 1.041913515,
+  "bluffer/frac_of_br": 0.12037965441126863,
+  "bluffer/card_blind": -0.49774420385302187,
+  "bluffer/card_benefit": 0.623169392715152,
+  "bluffer/exploitability": 2.6603160104848818,
+  "bluffer/raise_rate": 0.5817050061038007,
+  "bluffer/fold_rate": 0.3101304082719289,
+  "bluffer/regret_total": 0.9164883086539526,
+  "honest_caller/chips": 1.0366253613041712,
+  "honest_caller/br": 1.1282392415185187,
+  "honest_caller/frac_of_br": 0.9187992432429112,
+  "honest_caller/card_blind": 0.1688286300557219,
+  "honest_caller/card_benefit": 0.8677967312484492,
+  "honest_caller/exploitability": 2.7666326889400237,
+  "honest_caller/raise_rate": 0.6064572085809243,
+  "honest_caller/fold_rate": 0.3865086234804017,
+  "honest_caller/regret_total": 0.09161387266646728,
+  "trapper/chips": 0.3649592470156724,
+  "trapper/br": 1.6021961008385417,
+  "trapper/frac_of_br": 0.2277868775393122,
+  "trapper/card_blind": -0.012823538557521733,
+  "trapper/card_benefit": 0.3777827855731941,
+  "trapper/exploitability": 3.0365760409042357,
+  "trapper/raise_rate": 0.617891271523369,
+  "trapper/fold_rate": 0.285753333847665,
+  "trapper/regret_total": 1.2372368319392741,
+  "mean_train/chips": 0.12542518886213017,
+  "mean_train/br": 1.041913515,
+  "mean_train/frac_of_br": 0.12037965441126863,
+  "mean_train/card_blind": -0.49774420385302187,
+  "mean_train/card_benefit": 0.623169392715152,
+  "mean_train/exploitability": 2.6603160104848818,
+  "mean_train/raise_rate": 0.5817050061038007,
+  "mean_train/fold_rate": 0.3101304082719289,
+  "mean_train/regret_total": 0.9164883086539526,
+  "mean_heldout/chips": 0.7007923041599218,
+  "mean_heldout/br": 1.3652176711785302,
+  "mean_heldout/frac_of_br": 0.5732930603911117,
+  "mean_heldout/card_blind": 0.0780025457491001,
+  "mean_heldout/card_benefit": 0.6227897584108217,
+  "mean_heldout/exploitability": 2.9016043649221297,
+  "mean_heldout/raise_rate": 0.6121742400521466,
+  "mean_heldout/fold_rate": 0.33613097866403335,
+  "mean_heldout/regret_total": 0.6644253523028707,
+  "eval/seconds": 47.1996374130249
+ }
+}
