@@ -80,7 +80,7 @@ def main():
             else:
                 vals.append(s.get(k))
         rows.append([name, tag, status] + [fmt(v) for v in vals])
-        m = re.match(r"(s\d)_([A-D](?:_[a-z_]+?)?)_seed\d+", name)
+        m = re.match(r"(s\d)_([A-D](?:_[a-z0-9_]+?)?)_seed\d+$", name)
         if m:
             by_cond[m.group(1) + "_" + m.group(2)].append(vals)
     widths = [max(len(str(r[i])) for r in rows + [header]) for i in range(len(header))]

@@ -139,7 +139,6 @@ TRAIN_SETS = {
 }
 
 
-
 # ---- Training sets for the opponent-count and variety experiments (stage 2, --train-set) ----
 #   subN     the first N of a seeded shuffle of the 16 training opponents (nested as N grows)
 #   wideN    sub1 plus the N-1 others of the 16 that give the largest mean pairwise distance
@@ -188,7 +187,11 @@ def train_set(spec, seed):
     """Names of the training opponents for a --train-set spec such as 'sub4', 'wide4' or 'narrow4'."""
     if spec in ("", "family"):
         return list(TRAIN_SETS["family"])
-    kind, n = spec.rstrip("0123456789"), int(spec[len(spec.rstrip("0123456789")):])
+    kind = spec.rstrip("0123456789")
+    num = spec[len(kind):]
+    if not num:
+        raise ValueError(spec)
+    n = int(num)
     order = _train_order(seed)
     assert 1 <= n <= len(order), spec
     if kind == "sub":
@@ -198,6 +201,9 @@ def train_set(spec, seed):
         return [order[0], *best]
     if kind == "narrow":
         assert n - 1 <= N_NEAR, spec
+        if seed not in NEAR:
+            NEAR[seed] = _near_copies(ALL[order[0]], seed)
+            ALL.update({p.name: p for p in NEAR[seed]})
         return [order[0]] + [p.name for p in NEAR[seed][:n - 1]]
     raise ValueError(spec)
 

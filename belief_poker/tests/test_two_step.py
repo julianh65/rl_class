@@ -42,7 +42,7 @@ class FakeTwoStep:
                 d = L.round_belief([1 / 3] * 3)
             else:
                 d = L.round_belief(E.exact(p)["post"][k])
-            a, _ = act(k, tuple(d))
+            a, _ = act(k, (tuple(d),))
             out["digits"].append(d)
             out["digit_logp"].append([0.0] * 3)
             out["action"].append(a)
@@ -115,7 +115,7 @@ def test_eval_and_report_test_on_two_step_model():
 def _rule_policy(name):
     act = odds_rule()
     post = E.exact(name)["post"]
-    return L.deterministic({k: act(k, tuple(L.round_belief(post[k])))[0] for k in L.KEYS})
+    return L.deterministic({k: act(k, (tuple(L.round_belief(post[k])),))[0] for k in L.KEYS})
 
 
 if __name__ == "__main__":
