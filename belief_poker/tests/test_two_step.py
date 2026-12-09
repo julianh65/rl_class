@@ -5,7 +5,6 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-sys.setrecursionlimit(10000)
 
 import bottleneck as BN  # noqa: E402
 import evaluate as E  # noqa: E402
@@ -57,7 +56,10 @@ class FakeTwoStep:
 def test_fit_with_opponent_id_is_best_response():
     opps = [p.policy() for p in TRAIN]
     infos = [{k: {"id": i} for k in L.KEYS} for i in range(len(opps))]
-    fmt = lambda inf: (inf["id"],)  # noqa: E731
+
+    def fmt(inf):
+        return (inf["id"],)
+
     choice, _ = BN.fit(opps, infos, fmt)
     for o, inf in zip(opps, infos):
         assert abs(L.both_seats(BN.apply(choice, inf, fmt), o) - L.br_policy(o)[0]) < 1e-9

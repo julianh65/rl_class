@@ -12,7 +12,10 @@ import prompts as P  # noqa: E402
 from policy import MODEL_ID  # noqa: E402
 
 tok = AutoTokenizer.from_pretrained(MODEL_ID)
-enc = lambda s: tok.encode(s, add_special_tokens=False)  # noqa: E731
+
+
+def enc(s):
+    return tok.encode(s, add_special_tokens=False)
 for d in range(10):
     assert len(enc(str(d))) == 1, d
 for w in P.ACTION_WORDS:

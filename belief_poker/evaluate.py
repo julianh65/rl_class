@@ -49,10 +49,7 @@ def exact(name):
         opp = O.policy(name)
         br, br_pol, q = L.br_policy(opp)
         _EXACT[name] = dict(opp=opp, br=br, br_pol=br_pol, q=q, post=L.posteriors(opp),
-                            cardq=L.card_q_values(opp),
-                            card_blind_br=L.br_policy(opp, L.hide_card)[0],
-                            always_raise=L.both_seats(L.ALWAYS_RAISE, opp),
-                            always_call=L.both_seats(L.ALWAYS_CALL, opp))
+                            cardq=L.card_q_values(opp))
     return _EXACT[name]
 
 
@@ -205,13 +202,12 @@ def play_snippets(lm, names, n_per, seed=0):
         if not pend:
             break
         keys = [node.key for _, node in pend]
-        r = lm.sample([k for k in keys], [profs[h] for h, _ in pend])
+        r = lm.sample(keys, [profs[h] for h, _ in pend])
         notes = []
         for i, (h, node) in enumerate(pend):
             notes.append({"digits": r["digits"][i] if r["digits"] else None,
                           "post": exact(profs[h])["post"][node.key],
-                          "probs": r["action_probs"][i],
-                          "opp_card": node.cards[1 - seats[h]]})
+                          "probs": r["action_probs"][i]})
         hb.apply(r["action"], notes)
     rows = []
     for h in range(hb.n):
@@ -240,16 +236,6 @@ def play_snippets(lm, names, n_per, seed=0):
 SNIPPET_COLUMNS = ["opponent", "your seat", "your card", "opp card", "public", "chips", "transcript"]
 
 
-def baselines(names):
-    nash = L.cfr_plus(1000)
-    out = {}
-    for name in names:
-        ex = exact(name)
-        out[name] = {"br": ex["br"], "card_blind_br": ex["card_blind_br"], "always_raise": ex["always_raise"],
-                     "always_call": ex["always_call"], "nash": L.both_seats(nash, ex["opp"])}
-    return out
-
-
 def summarize(metrics, train_names):
     """Flatten per-opponent metrics into a wandb-friendly dict with group means."""
     flat = {}
@@ -270,3 +256,30 @@ def summarize(metrics, train_names):
 def dump(path, metrics, step, extra_info=None):
     with open(path, "w") as f:
         json.dump({"step": step, "metrics": metrics, **(extra_info or {})}, f, indent=1)
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Evaluate a saved LoRA adapter on Leduc poker.")
+    ap.add_argument("--adapter", required=True)
+    ap.add_argument("--mode", choices=["belief", "action", "twostep"], default="belief")
+    ap.add_argument("--stage", type=int, choices=[1, 2, 3], default=2)
+    ap.add_argument("--opps", default="", help="comma-separated opponent names (overrides --stage)")
+    ap.add_argument("--K", type=int, default=12)
+    ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--out", default="", help="optional JSON path to save full evaluation")
+    args = ap.parse_args()
+    from policy import LMPolicy
+    opps = (args.opps.split(",") if args.opps
+            else {1: O.EVAL_STAGE1, 2: O.EVAL_STAGE2, 3: [O.Y, O.X, "trapper"]}[args.stage])
+    lm = LMPolicy(args.mode, init_adapter=args.adapter, grad_ckpt=False)
+    metrics, _ = evaluate(lm, opps, K=args.K, batch=args.batch)
+    if args.out:
+        dump(args.out, metrics, step=0, extra_info={"K": args.K, "adapter": args.adapter, "mode": args.mode})
+    test_names = [n for n in opps if n not in set(O.TRAIN_SETS["family"])] if args.stage == 2 and not args.opps else opps
+    pooled = 100 * sum(metrics[n]["chips"] for n in test_names) / sum(metrics[n]["br"] for n in test_names)
+    print(f"pooled %BR ({len(test_names)} opps): {pooled:.1f}%")
+    for n in opps:
+        m = metrics[n]
+        tv_s = f"  belief_tv={m['belief_tv']:.3f}" if "belief_tv" in m else ""
+        print(f"  {n:14s}  chips={m['chips']:+.3f}  %BR={100 * m['frac_of_br']:5.1f}%{tv_s}")

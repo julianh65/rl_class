@@ -13,7 +13,6 @@ Conventions
   the learner's chips over both seats (the evaluation used everywhere).
 """
 import math
-import random
 
 RANKS = "JQK"
 RAISE_SIZE = {1: 2, 2: 4}
@@ -185,10 +184,6 @@ def value0(pol0, pol1):
     return val[GAME.root.idx]
 
 
-def seat_value(seat, learner, opp):
-    return value0(learner, opp) if seat == 0 else -value0(opp, learner)
-
-
 def both_seats(learner, opp):
     return (value0(learner, opp) - value0(opp, learner)) / 2
 
@@ -226,7 +221,7 @@ def reach_full(seat, learner, opp):
 
 def infoset_weights(learner, opp):
     """Probability that the learner reaches each of its infosets (averaged over seats, so
-    the weights over all 288 keys sum to the expected number of decisions per hand / 2)."""
+    the weights over all 288 keys sum to the expected number of learner decisions per hand)."""
     w = {}
     for seat in (0, 1):
         reach = reach_full(seat, learner, opp)
@@ -489,10 +484,6 @@ def history_words(hist, seat):
             verb = "folded"
         words.append(f"{actor} {verb}")
     return ", ".join(words)
-
-
-def entropy_bits(p):
-    return -sum(x * math.log2(x) for x in p if x > 0)
 
 
 def round_belief(p, total=10, cap=9):

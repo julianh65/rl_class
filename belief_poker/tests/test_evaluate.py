@@ -5,7 +5,6 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-sys.setrecursionlimit(10000)
 
 import evaluate as E  # noqa: E402
 import leduc as L  # noqa: E402
@@ -48,7 +47,7 @@ class FakeLM:
 
 def test_perfect_fake_model():
     lm = FakeLM()
-    m, extra = E.evaluate_opponent(lm, O.X, K=1)
+    m, _ = E.evaluate_opponent(lm, O.X, K=1)
     assert m["frac_of_br"] > 0.97, m
     assert m["belief_tv"] < 0.06, m
     assert abs(m["oracle_gain"]) < 0.02, m

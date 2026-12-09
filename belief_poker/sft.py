@@ -32,8 +32,9 @@ def build_examples(tau, mode="belief", uniform_mix=0.03):
     for prof in O.SFT_FAMILY:
         opp = prof.policy()
         post = L.posteriors(opp)
-        _, _, q = L.br_policy(opp)
-        if q2 is not None:
+        if q2 is None:
+            _, _, q = L.br_policy(opp)
+        else:
             q = {key: q2[(prof.name, key)] for key in L.KEYS}
         for key in L.KEYS:
             legal = L.LEGAL[key]
@@ -45,8 +46,7 @@ def build_examples(tau, mode="belief", uniform_mix=0.03):
             for a, v in zip(legal, e):
                 dist[a] = (1 - uniform_mix) * v / s + uniform_mix / len(legal)
             best = max(legal, key=lambda a: q[key][a])
-            ex.append(dict(profile=prof.name, key=key, digits=L.round_belief(post[key]), dist=dist, best=best,
-                           post=post[key]))
+            ex.append(dict(profile=prof.name, key=key, digits=L.round_belief(post[key]), dist=dist, best=best))
     return ex
 
 
