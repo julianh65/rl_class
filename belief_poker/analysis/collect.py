@@ -1,11 +1,11 @@
 """Collect every eval file and the every-10-round training log lines of one launch into one JSON.
 
-Runs on Torch (reads the Slurm logs): /scratch/jdh566/belief-poker/.venv/bin/python collect.py [launch=v1]
-Writes runs/<launch>/../../results_<launch>.json; the copies in results/v1, results/v2 and results/v3
+Runs on Torch (reads the Slurm logs): $BP_ROOT/.venv/bin/python belief_poker/analysis/collect.py [launch=v1]
+Writes $BP_ROOT/results_<launch>.json; the copies in results/v1, results/v2 and results/v3
 of this repo were made this way.
 """
 import glob, json, os, re, sys
-ROOT = "/scratch/jdh566/belief-poker"
+ROOT = os.environ.get("BP_ROOT", "/scratch/jdh566/belief-poker")
 LAUNCH = sys.argv[1] if len(sys.argv) > 1 else "v1"
 OUT = f"{ROOT}/runs/{LAUNCH}"
 KEEP = ["chips", "br", "frac_of_br", "card_benefit", "exploitability", "raise_rate", "fold_rate", "regret_total",

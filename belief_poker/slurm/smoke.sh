@@ -1,13 +1,14 @@
 #!/bin/bash
 # Short end-to-end test of every code path (run inside a GPU job via job.sbatch-like env).
 set -euo pipefail
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
 # wait (up to 40 min) for the one-time environment + model setup
-for i in $(seq 80); do grep -q SETUP_DONE /scratch/jdh566/belief-poker/setup/setup_env.log && break; sleep 30; done
-grep -q SETUP_DONE /scratch/jdh566/belief-poker/setup/setup_env.log
-R=${SMOKE_DIR:-/scratch/jdh566/belief-poker/runs/smoke}
+for i in $(seq 80); do grep -q SETUP_DONE "$ROOT/setup/setup_env.log" && break; sleep 30; done
+grep -q SETUP_DONE "$ROOT/setup/setup_env.log"
+R=${SMOKE_DIR:-$ROOT/runs/smoke}
 rm -rf "$R"
 mkdir -p "$R"
-PY=/scratch/jdh566/belief-poker/.venv/bin/python
+PY=${PYTHON:-$ROOT/.venv/bin/python}
 export WANDB_PROJECT=belief-poker-smoke
 $PY smoke_checks.py
 $PY sft.py --mode belief --out "$R/sft_belief" --max-steps 30 --eval-K 1 --eval-names honest_caller,bluffer --base-eval

@@ -111,8 +111,16 @@ def slurm_info():
 def resubmit(limit):
     """Queue a continuation of this run (it resumes from state.pt)."""
     code = os.environ.get("CODE", os.getcwd())
+    root = os.environ.get("BP_ROOT", "/scratch/jdh566/belief-poker")
+    account = os.environ.get("SLURM_ACCOUNT") or os.environ.get("SLURM_JOB_ACCOUNT")
+    partition = os.environ.get("SLURM_PARTITION") or os.environ.get("SLURM_JOB_PARTITION")
     cmd = ["sbatch", "--parsable", f"--export=ALL,CODE={code}", "-J", os.environ.get("SLURM_JOB_NAME", "bp-resume"),
-           "-t", limit, os.path.join(code, "slurm", "job.sbatch"), "train_ppo.py"] + sys.argv[1:]
+           "-t", limit, "-o", os.path.join(root, "logs", "%x-%j.out")]
+    if account:
+        cmd += ["-A", account]
+    if partition:
+        cmd += ["-p", partition]
+    cmd += [os.path.join(code, "slurm", "job.sbatch"), "train_ppo.py"] + sys.argv[1:]
     # Do not leak this job's wandb service socket or Slurm job variables into the new job.
     env = {k: v for k, v in os.environ.items()
            if not (k.startswith("SLURM_") or k.startswith("SBATCH_") or k.startswith("WANDB_SERVICE")
@@ -398,7 +406,8 @@ def main():
                 if h not in forced_hands:
                     by[n].append(rets[h])
             row["train/return_min_profile"] = min(np.mean(v) for v in by.values())
-        run.log(row, step=st["round"])
+        if run is not None:
+            run.log(row, step=st["round"])
         if st["round"] <= 3 or st["round"] % 10 == 0:
             print(json.dumps({"round": st["round"], **{k: round(v, 4) if isinstance(v, float) else v
                                                        for k, v in row.items()}}), flush=True)
@@ -412,14 +421,16 @@ def main():
     if paused:  # near the Slurm time limit: save, evaluate briefly, and queue a continuation
         checkpoint(tag=f"round{st['round']}")
         run_eval(f"round{st['round']}", args.eval_K)
-        run.finish()
+        if run is not None:
+            run.finish()
         job = resubmit(limit) if limit else None
         (out / "paused.json").write_text(json.dumps(st | {"continuation_job": job}))
         return
     checkpoint(tag="final")
     run_eval("final", args.final_K)
     (out / "done.json").write_text(json.dumps(st | {"wall_hours": (time.time() - job_start) / 3600}))
-    run.finish()
+    if run is not None:
+        run.finish()
 
 
 if __name__ == "__main__":

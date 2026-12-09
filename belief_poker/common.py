@@ -19,14 +19,18 @@ def seed_all(seed):
 
 
 def init_wandb(out, name, group, config, tags=()):
+    if os.environ.get("WANDB_MODE", "").lower() == "disabled":
+        return None
     import wandb
     out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     id_file = out / "wandb_id.txt"
     run_id = id_file.read_text().strip() if id_file.exists() else uuid.uuid4().hex[:10]
     id_file.write_text(run_id)
-    kw = dict(project=os.environ.get("WANDB_PROJECT", "belief-poker"),
-              entity=os.environ.get("WANDB_ENTITY", "jdh566-new-york-university"), name=name, group=group,
+    kw = dict(project=os.environ.get("WANDB_PROJECT", "belief-poker"), name=name, group=group,
               config=config, tags=list(tags), id=run_id, resume="allow", dir=str(out))
+    if os.environ.get("WANDB_ENTITY"):
+        kw["entity"] = os.environ["WANDB_ENTITY"]
     try:
         return wandb.init(settings=wandb.Settings(init_timeout=180), **kw)
     except Exception as exc:  # network trouble: keep training, sync later with `wandb sync`
@@ -37,7 +41,6 @@ def init_wandb(out, name, group, config, tags=()):
 def log_eval(run, out, tag, step, lm, eval_names, train_names, K, interventions=True, snippet_names=None,
              n_snippets=3, seed=0):
     """Run a full evaluation, log it to wandb, and write eval_<tag>.json."""
-    import wandb
     t0 = time.time()
     metrics, extras = E.evaluate(lm, eval_names, K=K, interventions=interventions)
     flat = E.summarize(metrics, train_names)
@@ -47,7 +50,8 @@ def log_eval(run, out, tag, step, lm, eval_names, train_names, K, interventions=
     seconds = time.time() - t0
     flat["eval/seconds"] = seconds
     if run is not None:
-        run.log({f"eval/{k}": v for k, v in flat.items()} | {
+        import wandb
+        run.log({(k if k.startswith("eval/") else f"eval/{k}"): v for k, v in flat.items()} | {
             f"tables/featured_{tag}": wandb.Table(columns=E.FEATURED_COLUMNS, data=featured),
             f"tables/snippets_{tag}": wandb.Table(columns=E.SNIPPET_COLUMNS, data=snippets),
             "tables/featured_latest": wandb.Table(columns=E.FEATURED_COLUMNS, data=featured),

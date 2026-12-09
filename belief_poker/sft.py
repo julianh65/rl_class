@@ -124,13 +124,15 @@ def main():
         if step % 10 == 0 or step == n_steps - 1:
             row = {f"sft/{k}": v for k, v in stats.items()} | {"sft/grad_norm": float(gn), "sft/lr": sched.get_last_lr()[0],
                                                               "sft/elapsed_min": (time.time() - t0) / 60}
-            run.log(row, step=step + 1)
+            if run is not None:
+                run.log(row, step=step + 1)
             print(json.dumps({"step": step + 1, **{k: round(v, 4) for k, v in row.items()}}), flush=True)
     lm.save(out / "adapter")
     (out / "sft_done.json").write_text(json.dumps({"steps": n_steps, "seconds": time.time() - t0}))
     C.log_eval(run, out, "final", n_steps + 1, lm, eval_names, [], K=args.eval_K,
                snippet_names=[O.X, O.Y], n_snippets=3)
-    run.finish()
+    if run is not None:
+        run.finish()
 
 
 if __name__ == "__main__":

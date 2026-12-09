@@ -1,6 +1,6 @@
 """Summarize every run in a launch directory from its eval_*.json files.
 
-Usage: python3 report.py /scratch/jdh566/belief-poker/runs/<launch> [--snippets N]
+Usage: python3 belief_poker/report.py <runs_dir> [--snippets N]
 Prints one row per run (latest evaluation) plus per-condition means for each stage.
 """
 import argparse

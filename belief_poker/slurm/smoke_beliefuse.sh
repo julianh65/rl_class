@@ -2,9 +2,10 @@
 # Quick GPU test of condition D (belief-use training): a few stage-1 rounds, a resume,
 # a belief-only switch round from the result, and one condition-C round (unchanged path).
 set -euo pipefail
-R=/scratch/jdh566/belief-poker/runs/smoke
-PY=/scratch/jdh566/belief-poker/.venv/bin/python
-SFT=/scratch/jdh566/belief-poker/runs/v1/sft_belief/adapter
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
+R=${SMOKE_DIR:-$ROOT/runs/smoke}
+PY=${PYTHON:-$ROOT/.venv/bin/python}
+SFT=$ROOT/runs/v1/sft_belief/adapter
 export WANDB_PROJECT=belief-poker-smoke
 rm -rf "$R/s1_D" "$R/s3_D_belief_only" "$R/s1_C_check"
 common=(--hands 256 --eval-K 1 --final-K 1 --eval-names honest_caller,bluffer --eval-every-min 999 --epochs 1)

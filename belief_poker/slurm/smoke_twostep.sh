@@ -3,9 +3,10 @@
 # start, PPO rounds of two-step C (with a resume) and B, a one-step C run with the same settings
 # for timing, and the report test (the report must not reach the action directly).
 set -euo pipefail
-R=/scratch/jdh566/belief-poker/runs/smoke_twostep
-PY=/scratch/jdh566/belief-poker/.venv/bin/python
-SFT1=/scratch/jdh566/belief-poker/runs/v1/sft_belief/adapter
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
+R=${SMOKE_DIR:-$ROOT/runs/smoke_twostep}
+PY=${PYTHON:-$ROOT/.venv/bin/python}
+SFT1=$ROOT/runs/v1/sft_belief/adapter
 export WANDB_PROJECT=belief-poker-smoke
 rm -rf "$R"
 mkdir -p "$R"

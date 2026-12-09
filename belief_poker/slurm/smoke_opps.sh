@@ -3,9 +3,10 @@
 # with a resume, and a sub1 A run. Give the job at least 1 h: train_ppo.py pauses and resubmits
 # itself when it is close to the Slurm time limit.
 set -euo pipefail
-R=/scratch/jdh566/belief-poker/runs/smoke_opps
-PY=/scratch/jdh566/belief-poker/.venv/bin/python
-SFT=/scratch/jdh566/belief-poker/runs/v1
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
+R=${SMOKE_DIR:-$ROOT/runs/smoke_opps}
+PY=${PYTHON:-$ROOT/.venv/bin/python}
+SFT=$ROOT/runs/v1
 export WANDB_PROJECT=belief-poker-smoke
 rm -rf "$R"
 mkdir -p "$R"

@@ -1,8 +1,9 @@
 #!/bin/bash
 # Quick test of stage 3 (opponent switch) with both reward types.
 set -euo pipefail
-R=/scratch/jdh566/belief-poker/runs/smoke
-PY=/scratch/jdh566/belief-poker/.venv/bin/python
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
+R=${SMOKE_DIR:-$ROOT/runs/smoke}
+PY=${PYTHON:-$ROOT/.venv/bin/python}
 export WANDB_PROJECT=belief-poker-smoke
 rm -rf "$R/s3_C_belief_only" "$R/s3_A_chips"
 $PY train_ppo.py --cond C --stage 3 --reward belief_only --init-adapter "$R/ppo_C/adapter_final" --out "$R/s3_C_belief_only" \

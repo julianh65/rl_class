@@ -5,7 +5,12 @@
 # EXTRA_ARGS (passed to every train_ppo.py), SKIP_SFT=1 (reuse SFT adapters in the launch dir; with SFT_JOB_BELIEF / SFT_JOB_ACTION set,
 # the PPO jobs wait for those SFT job ids to succeed).
 set -euo pipefail
-ROOT=/scratch/jdh566/belief-poker
+ROOT=${BP_ROOT:-/scratch/jdh566/belief-poker}
+SLURM_ACCOUNT=${SLURM_ACCOUNT-torch_pr_45_tandon_advanced}
+SLURM_PARTITION=${SLURM_PARTITION-h200_tandon,h100_tandon}
+SBATCH_OPTS=(-o "$ROOT/logs/%x-%j.out")
+[ -n "$SLURM_ACCOUNT" ] && SBATCH_OPTS+=(-A "$SLURM_ACCOUNT")
+[ -n "$SLURM_PARTITION" ] && SBATCH_OPTS+=(-p "$SLURM_PARTITION")
 LAUNCH=${LAUNCH:?set LAUNCH}
 SEEDS=${SEEDS:-"1 2 3"}
 CONDS=${CONDS:-"A B C"}
@@ -19,7 +24,7 @@ S1_BUDGET=${S1_BUDGET:-8.5}   # training hours before the final eval (keep below
 S2_BUDGET=${S2_BUDGET:-14}
 OUT=$ROOT/runs/$LAUNCH
 SNAP=$ROOT/code_snapshots/$LAUNCH
-mkdir -p "$OUT" "$ROOT/code_snapshots"
+mkdir -p "$OUT" "$ROOT/code_snapshots" "$ROOT/logs"
 # Round counts are read by each job when it starts, so they can be edited while jobs queue.
 [ -f "$OUT/rounds.json" ] || echo "{\"1\": $S1_ROUNDS, \"2\": $S2_ROUNDS}" > "$OUT/rounds.json"
 if [ ! -d "$SNAP" ]; then cp -r "$ROOT/code" "$SNAP"; fi
@@ -28,9 +33,9 @@ cd "$ROOT"
 dep_belief=${SFT_JOB_BELIEF:+--dependency=afterok:$SFT_JOB_BELIEF}
 dep_action=${SFT_JOB_ACTION:+--dependency=afterok:$SFT_JOB_ACTION}
 if [ -z "${SKIP_SFT:-}" ]; then
-  jb=$(sbatch --parsable --export=ALL,CODE=$SNAP -J "bp-sft-belief" -t "$SFT_TIME" $SNAP/slurm/job.sbatch \
+  jb=$(sbatch --parsable "${SBATCH_OPTS[@]}" --export=ALL,CODE="$SNAP" -J "bp-sft-belief" -t "$SFT_TIME" "$SNAP/slurm/job.sbatch" \
        sft.py --mode belief --out "$OUT/sft_belief" --base-eval)
-  ja=$(sbatch --parsable --export=ALL,CODE=$SNAP -J "bp-sft-action" -t "$SFT_TIME" $SNAP/slurm/job.sbatch \
+  ja=$(sbatch --parsable "${SBATCH_OPTS[@]}" --export=ALL,CODE="$SNAP" -J "bp-sft-action" -t "$SFT_TIME" "$SNAP/slurm/job.sbatch" \
        sft.py --mode action --out "$OUT/sft_action")
   dep_belief="--dependency=afterok:$jb"; dep_action="--dependency=afterok:$ja"
   echo "sft_belief=$jb sft_action=$ja" | tee -a "$OUT/jobs.txt"
@@ -42,7 +47,7 @@ for stage in $STAGES; do
     for cond in $CONDS; do
       if [ "$cond" = A ]; then init=$OUT/sft_action/adapter; dep=$dep_action; else init=$OUT/sft_belief/adapter; dep=$dep_belief; fi
       name=s${stage}_${cond}_seed${seed}
-      j=$(sbatch --parsable --export=ALL,CODE=$SNAP -J "bp-$name" -t "$tl" --nice=$nice $dep $SNAP/slurm/job.sbatch \
+      j=$(sbatch --parsable "${SBATCH_OPTS[@]}" --export=ALL,CODE="$SNAP" -J "bp-$name" -t "$tl" --nice=$nice $dep "$SNAP/slurm/job.sbatch" \
           train_ppo.py --cond "$cond" --stage "$stage" --seed "$seed" --init-adapter "$init" \
           --out "$OUT/$name" --max-rounds "$rounds" --rounds-file "$OUT/rounds.json" --budget-hours "$bud" ${EXTRA_ARGS:-})
       echo "$name=$j"
