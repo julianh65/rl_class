@@ -195,3 +195,30 @@ python3 belief_poker/report_test.py \
 ### Cluster (Slurm) batch scripts
 
 The multi-seed launch scripts in `belief_poker/slurm/` (`launch.sh`, `launch_adapt.sh`, `launch_twostep.sh`, `launch_opps.sh`) and `belief_poker/setup/setup_env.sh` read `BP_ROOT`, `HF_HOME`, `SLURM_ACCOUNT`, and `SLURM_PARTITION` from the environment, defaulting to the NYU Torch cluster settings used for the saved runs. Pass `SLURM_ACCOUNT=""` or `SLURM_PARTITION=""` if your cluster does not use those flags.
+
+The saved runs were launched with these commands. On the cluster the code lives in `$BP_ROOT/code`, a copy of `belief_poker/`, and each launch script copies it to `$BP_ROOT/code_snapshots/<launch>`, so queued jobs don't see later edits.
+
+```bash
+# one time, on a login node: venv and model download
+bash belief_poker/setup/setup_env.sh
+# end-to-end smoke test (prints SMOKE_ALL_OK)
+cd $BP_ROOT/code && sbatch -A $SLURM_ACCOUNT -p $SLURM_PARTITION -t 1:00:00 slurm/job.sbatch slurm/smoke.sh
+
+# v1: warm starts, then stages 1 and 2 for A, B, C, seeds 1-3 (later seeds added the same way with SEEDS and STAGES)
+cd $BP_ROOT/code && LAUNCH=v1 S1_ROUNDS=160 S2_ROUNDS=200 S1_TIME=8:00:00 S2_TIME=10:00:00 \
+  S1_BUDGET=6 S2_BUDGET=8 EXTRA_ARGS="--epochs 1 --eval-every-min 60" bash slurm/launch.sh
+# v1 stage 3 (switch to the bluffer) from each stage-1 run
+cd $BP_ROOT/code && LAUNCH=v1 ROUNDS=40 bash slurm/launch_adapt.sh
+
+# v2: two-step warm start, then stage 2 for B and C
+S=$BP_ROOT/code_snapshots/v2
+sbatch -A $SLURM_ACCOUNT -p $SLURM_PARTITION -o "$BP_ROOT/logs/%x-%j.out" --export=ALL,CODE=$S \
+  -J bp-sft-twostep -t 2:00:00 $S/slurm/job.sbatch sft.py --mode twostep --out $BP_ROOT/runs/v2/sft_twostep
+SEEDS="1 2 3" bash $S/slurm/launch_twostep.sh
+
+# v3: opponent count (A and C on sub1-sub8), variety (C on narrow4, wide4), A seeds 5-6, then a third C seed at 4
+SEEDS="1 2" bash $BP_ROOT/code_snapshots/v3/slurm/launch_opps.sh
+SEEDS="3" COUNTS="4" COUNT_CONDS="C" A_SEEDS="" bash $BP_ROOT/code_snapshots/v3/slurm/launch_opps.sh
+```
+
+Condition D (stage 1 only, plus a belief-only stage 3) was submitted by hand with `train_ppo.py --cond D` and the same settings as stage 1.
