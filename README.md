@@ -111,71 +111,87 @@ Reference points:
 - The CFR+ (Nash) strategy gets 35% against X, 27% against Y, and 22% pooled on the stage-2 unseen opponents.
 - Always raising gets 40% pooled.
 
-## Running it (Torch)
+## How to run
 
-The scripts assume `ROOT=/scratch/jdh566/belief-poker`, `HF_HOME=/scratch/jdh566/.huggingface`, Slurm account `torch_pr_45_tandon_advanced`, and wandb entity `jdh566-new-york-university`.
+All commands below are run from the repository root.
 
-To run under your own account:
-- Replace those values. `grep -rn "jdh566\|torch_pr_45" belief_poker` lists every place.
-- The wandb entity can also be set with `WANDB_ENTITY`.
+### 1. Install
 
-On Torch, the code lives in `$ROOT/code`, a copy of `belief_poker/`. `launch.sh` copies it to `$ROOT/code_snapshots/<launch>`, so editing the code doesn't affect queued jobs.
+CPU tests and result tables need only Python 3.9+ (standard library); regenerating the PNG figures needs `matplotlib`. GPU training and evaluation use the pinned packages in `belief_poker/requirements.txt`:
 
 ```bash
-# one time, on a login node: venv + model download (smoke.sh waits for SETUP_DONE in this log)
-mkdir -p $ROOT/setup $ROOT/logs
-bash $ROOT/code/setup/setup_env.sh 2>&1 | tee $ROOT/setup/setup_env.log
-
-# end-to-end smoke test (prints SMOKE_ALL_OK)
-cd $ROOT/code && sbatch -t 1:00:00 slurm/job.sbatch slurm/smoke.sh
-
-# v1: warm starts, then stages 1 and 2 for A/B/C x seeds 1-3
-cd $ROOT/code && LAUNCH=v1 S1_ROUNDS=160 S2_ROUNDS=200 S1_TIME=8:00:00 S2_TIME=10:00:00 \
-  S1_BUDGET=6 S2_BUDGET=8 EXTRA_ARGS="--epochs 1 --eval-every-min 60" bash slurm/launch.sh
-
-# stage 3 (switch to Y) from each stage-1 run
-cd $ROOT/code && LAUNCH=v1 ROUNDS=40 bash slurm/launch_adapt.sh
-
-# summary table
-cd $ROOT/code && $ROOT/.venv/bin/python report.py $ROOT/runs/v1 --snippets 2
+python3 -m venv .venv
+source .venv/bin/activate
+pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+pip install -r belief_poker/requirements.txt
 ```
 
-Condition D was submitted by hand, from a code snapshot that includes the D changes:
+Adjust the PyTorch wheel index URL if your machine uses a different CUDA version.
+
+### 2. Download the base model
+
+Training and evaluation use [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507). `transformers` downloads it automatically on first run, or you can prefetch it into `HF_HOME`:
 
 ```bash
-# stage 1
-sbatch --export=ALL,CODE=$ROOT/code_snapshots/v1_beliefuse -J bp-s1_D_seed1 -t 8:00:00 \
-  $ROOT/code_snapshots/v1_beliefuse/slurm/job.sbatch train_ppo.py --cond D --stage 1 --seed 1 \
-  --init-adapter $ROOT/runs/v1/sft_belief/adapter --out $ROOT/runs/v1/s1_D_seed1 --max-rounds 160 \
-  --budget-hours 6 --epochs 1 --eval-every-min 60
-
-# then the belief-only switch
-sbatch --export=ALL,CODE=$ROOT/code_snapshots/v1_beliefuse -J bp-s3_D_belief_only_seed1 -t 3:00:00 \
-  $ROOT/code_snapshots/v1_beliefuse/slurm/job.sbatch train_ppo.py --cond D --stage 3 --reward belief_only \
-  --seed 1 --init-adapter $ROOT/runs/v1/s1_D_seed1/adapter_final --out $ROOT/runs/v1/s3_D_belief_only_seed1 \
-  --max-rounds 40 --budget-hours 2 --epochs 1 --eval-every-min 12 --final-K 12
+python3 -c 'from huggingface_hub import snapshot_download; print(snapshot_download("Qwen/Qwen3-4B-Instruct-2507"))'
 ```
 
-Two-step runs (`results/v2`) and the training-opponent runs (`results/v3`):
+Set `BP_MODEL` to load from a local directory instead of the Hugging Face model ID.
+
+### 3. Run the CPU tests
 
 ```bash
-# two-step warm start, then stage 2 for B and C
-sbatch --export=ALL,CODE=$ROOT/code_snapshots/v2 -J bp-sft-twostep -t 2:00:00 \
-  $ROOT/code_snapshots/v2/slurm/job.sbatch sft.py --mode twostep --out $ROOT/runs/v2/sft_twostep
-SEEDS="1 2 3" bash $ROOT/code_snapshots/v2/slurm/launch_twostep.sh
-
-# opponent count (A and C on sub1-sub8), variety (C on narrow4 and wide4), A seeds 5-6
-SEEDS="1 2" bash $ROOT/code_snapshots/v3/slurm/launch_opps.sh
-SEEDS="3" COUNTS="4" COUNT_CONDS="C" A_SEEDS="" bash $ROOT/code_snapshots/v3/slurm/launch_opps.sh
+for t in belief_poker/tests/test_*.py; do python3 "$t" || exit 1; done
 ```
 
-## Without a GPU
-
-The CPU tests, the exact baselines and every table and figure run locally from the saved evaluations (Python 3.9+; matplotlib only for the figures):
+### 4. Rebuild tables and figures from the saved results
 
 ```bash
-for t in belief_poker/tests/test_*.py; do python3 $t || break; done
-python3 belief_poker/analysis/paper_results.py           # results/paper/tables.md, numbers.json, fig_*.png
-python3 belief_poker/analysis/bottleneck_ceiling.py      # report-blind and two-step ceilings
+python3 belief_poker/analysis/paper_results.py        # writes results/paper/tables.md, numbers.json, fig_*.png
+python3 belief_poker/analysis/bottleneck_ceiling.py   # report-blind and two-step ceilings
 python3 belief_poker/analysis/report_summary.py results/v1_report
+python3 belief_poker/report.py results/v1/runs
 ```
+
+### 5. Train one run on a single GPU (no Slurm)
+
+Training runs directly on any single CUDA GPU without Slurm. Pass `WANDB_MODE=disabled` to skip Weights & Biases logging (or omit it and set `WANDB_PROJECT` and optionally `WANDB_ENTITY` to log runs).
+
+First train the supervised warm-start adapter (`--mode action` for condition A, `--mode belief` for B/C/D, `--mode twostep` for `--two-step`):
+
+```bash
+WANDB_MODE=disabled python3 belief_poker/sft.py --mode belief --out runs/sft_belief
+```
+
+Then run PPO (example: condition C, stage 2, seed 1):
+
+```bash
+WANDB_MODE=disabled python3 belief_poker/train_ppo.py \
+  --cond C --stage 2 --seed 1 \
+  --init-adapter runs/sft_belief/adapter \
+  --out runs/s2_C_seed1 \
+  --max-rounds 200 --budget-hours 8 --epochs 1 --eval-every-min 60
+```
+
+Other experiment flags: `--cond A|B|C|D`, `--stage 1|2|3`, `--two-step` (with B or C and a `twostep` warm start), `--train-set sub1|sub2|sub4|sub8|narrow4|wide4` (stage 2), and `--reward belief_only` (stage 3). Restarting the same command resumes from `state.pt`. On completion the run writes `adapter_final/`, `eval_final.json`, and `done.json`.
+
+### 6. Evaluate an adapter
+
+Exhaustive evaluation across all 288 situations (for `--mode belief`, `action`, or `twostep`):
+
+```bash
+python3 belief_poker/evaluate.py \
+  --adapter runs/s2_C_seed1/adapter_final --mode belief --stage 2 --K 12 \
+  --out runs/s2_C_seed1/eval_check.json
+```
+
+Scouting-report test (own, omitted, and swapped report against `honest_caller` and `bluffer`):
+
+```bash
+python3 belief_poker/report_test.py \
+  --runs-dir runs --out-dir runs/report --runs s2_C_seed1 --mode belief --K 12
+```
+
+### Cluster (Slurm) batch scripts
+
+The multi-seed launch scripts in `belief_poker/slurm/` (`launch.sh`, `launch_adapt.sh`, `launch_twostep.sh`, `launch_opps.sh`) and `belief_poker/setup/setup_env.sh` read `BP_ROOT`, `HF_HOME`, `SLURM_ACCOUNT`, and `SLURM_PARTITION` from the environment, defaulting to the NYU Torch cluster settings used for the saved runs. Pass `SLURM_ACCOUNT=""` or `SLURM_PARTITION=""` if your cluster does not use those flags.
