@@ -14,7 +14,12 @@ Opponent sets (fixed, seeded):
   SFT_FAMILY     32 random profiles used only for the supervised warm start
   TRAIN_FAMILY   16 random profiles used for stage-2 RL training
   HELDOUT        6 random profiles never trained on
+  NEAR           near copies of one training opponent, for the 'narrow' training sets
 """
+import itertools
+import json
+import math
+import os
 import random
 from dataclasses import dataclass
 
@@ -104,9 +109,24 @@ def _random_family(prefix, n, seed, avoid, min_dist=1.0):
     return out
 
 
-HELDOUT = _random_family("heldout_", 6, 303, list(NAMED.values()))
-TRAIN_FAMILY = _random_family("train_", 16, 202, list(NAMED.values()) + HELDOUT)
-SFT_FAMILY = _random_family("sft_", 32, 101, list(NAMED.values()) + HELDOUT + TRAIN_FAMILY)
+def _generate_families():
+    """How the three random sets were drawn. The result depends on the Python version (sum() of
+    floats changed in 3.12, which moves profiles at exactly min_dist), so the sets used in all
+    runs are stored in families.json; under Python 3.12 this function reproduces that file."""
+    heldout = _random_family("heldout_", 6, 303, list(NAMED.values()))
+    train = _random_family("train_", 16, 202, list(NAMED.values()) + heldout)
+    sft = _random_family("sft_", 32, 101, list(NAMED.values()) + heldout + train)
+    return {"HELDOUT": heldout, "TRAIN_FAMILY": train, "SFT_FAMILY": sft}
+
+
+def _load_families():
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "families.json")) as f:
+        data = json.load(f)
+    return {k: [Profile(n, tuple(b), tuple(c), tuple(r)) for n, b, c, r in v] for k, v in data.items()}
+
+
+_FAMILIES = _load_families()
+HELDOUT, TRAIN_FAMILY, SFT_FAMILY = (_FAMILIES[k] for k in ("HELDOUT", "TRAIN_FAMILY", "SFT_FAMILY"))
 
 ALL = {p.name: p for p in list(NAMED.values()) + HELDOUT + TRAIN_FAMILY + SFT_FAMILY}
 
@@ -117,6 +137,77 @@ TRAIN_SETS = {
     "x": [X],
     "family": [p.name for p in TRAIN_FAMILY],
 }
+
+
+
+# ---- Training sets for the opponent-count and variety experiments (stage 2, --train-set) ----
+#   subN     the first N of a seeded shuffle of the 16 training opponents (nested as N grows)
+#   wideN    sub1 plus the N-1 others of the 16 that give the largest mean pairwise distance
+#   narrowN  sub1 plus N-1 near copies of it (three rates each moved by 10 points)
+# The seed is the run's seed, so A and C runs with the same seed train on the same opponents.
+VARIANT_SEEDS = range(1, 9)
+N_NEAR = 7
+
+
+def rate_distance(a, b):
+    """Sum of the absolute differences of the nine rates, rounded so it is the same on every
+    Python version."""
+    return round(math.fsum(abs(x - y) for x, y in zip(a.vector(), b.vector())), 6)
+
+
+def _train_order(seed):
+    """The 16 training opponents in a seeded order. Seeds 1-16 start from different opponents."""
+    names = [p.name for p in TRAIN_FAMILY]
+    first = random.Random(4000).sample(names, len(names))[(seed - 1) % len(names)]
+    rest = [n for n in names if n != first]
+    return [first] + random.Random(4000 + seed).sample(rest, len(rest))
+
+
+def _near_copies(center, seed, n=N_NEAR, step=0.1, n_rates=3):
+    rng = random.Random(5000 + seed)
+    out = []
+    while len(out) < n:
+        v = list(center.vector())
+        for i in rng.sample(range(9), n_rates):
+            d = rng.choice((-step, step))
+            if not 0.0 <= v[i] + d <= 1.0:
+                d = -d
+            v[i] = round(v[i] + d, 2)
+        p = Profile(f"near{seed}_{len(out)}", tuple(v[0:3]), tuple(v[3:6]), tuple(v[6:9]))
+        if all(rate_distance(p, q) > 0 for q in [center] + out):
+            out.append(p)
+    return out
+
+
+NEAR = {seed: _near_copies(ALL[_train_order(seed)[0]], seed) for seed in VARIANT_SEEDS}
+for _ps in NEAR.values():
+    ALL.update({p.name: p for p in _ps})
+
+
+def train_set(spec, seed):
+    """Names of the training opponents for a --train-set spec such as 'sub4', 'wide4' or 'narrow4'."""
+    if spec in ("", "family"):
+        return list(TRAIN_SETS["family"])
+    kind, n = spec.rstrip("0123456789"), int(spec[len(spec.rstrip("0123456789")):])
+    order = _train_order(seed)
+    assert 1 <= n <= len(order), spec
+    if kind == "sub":
+        return order[:n]
+    if kind == "wide":
+        best = max(itertools.combinations(order[1:], n - 1), key=lambda c: round(diversity([order[0], *c]), 6))
+        return [order[0], *best]
+    if kind == "narrow":
+        assert n - 1 <= N_NEAR, spec
+        return [order[0]] + [p.name for p in NEAR[seed][:n - 1]]
+    raise ValueError(spec)
+
+
+def diversity(names):
+    """Mean pairwise distance between the opponents' nine rates (0 for a single opponent)."""
+    ps = [ALL[n] for n in names]
+    d = [rate_distance(a, b) for i, a in enumerate(ps) for b in ps[i + 1:]]
+    return math.fsum(d) / len(d) if d else 0.0
+
 
 _POLICY_CACHE = {}
 

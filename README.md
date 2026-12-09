@@ -32,54 +32,63 @@ An LLM plays Leduc poker. Before each action it writes down what it believes the
 - **Warm start:** supervised training on 32 scripted profiles. The targets are exact posteriors and soft best-response actions.
 - **Stage 1:** PPO against one opponent, X = `honest_caller`.
 - **Stage 2:** PPO against a family of 16 profiles, evaluated on profiles it never trained on.
+- **Two-step (`--two-step`, B and C):** each decision is two model calls. The first sees the scouting report and writes the belief; the second sees the game state and that belief, but not the report, and picks the action. It starts from its own warm start (`sft.py --mode twostep`).
+- **Training sets (`--train-set`, stage 2):** `subN` trains on N of the 16 training opponents (nested as N grows), `narrowN` on one of them plus near copies, and `wideN` on the N that are furthest apart. See `opponents.py`.
 - **Stage 3:** opponent switch. A stage-1 model continues training against Y = `bluffer`. The reward is either chips, or `belief_only`: only the belief digits are trained, on the belief score.
 
-## Results so far
+## Results
 
-From the first run, `v1`; means of 3 seeds. The numbers come from `results/v1`.
+All numbers are in `results/paper/tables.md`, made from the saved evaluation files by `belief_poker/analysis/paper_results.py`. Scores are chips as a % of the best response, pooled over 12 test opponents that are never trained on (the six hand-written ones and six held-out random ones).
 
-- RL works. Against the training opponent, the model goes from 33–39% (warm start) to 93% of the best-response value, with A, B and C alike.
-- Writing a belief doesn't help by itself: B ≈ A.
-  - With only a chips reward, B's beliefs drift away from the exact posterior during training. Error, measured as total variation, goes from about 0.10 to 0.16.
-  - The belief reward (C) keeps the error at about 0.11.
-- Stage 2, pooled over the 12 unseen opponents: A 66%, B 67%, C 72%, warm start 53%. C is ahead in every seed, but there are only 3 seeds.
-- Actions follow the stated belief only weakly.
-  - Sensitivity measures how much the action changes when the belief is switched from "surely J" to "surely K". It is 0.17–0.32 for the models, against 0.56–0.66 for a perfect player.
-  - RL doesn't change it.
-- After the switch to Y, belief-only training lifts chips from 7% to 15% of the best-response value.
+| | Score | Seeds |
+|---|---|---|
+| Warm start (belief format) | 52.5% | 1 |
+| A: action only | 65.4% | 6 |
+| B: belief, chips reward | 69.0% | 6 |
+| C: belief + log-score reward | 71.1% | 6 |
+| Best fixed strategy that ignores the report | 60.2% | – |
+| Always raise / Nash (CFR+) | 39.6% / 22.3% | – |
 
-**Still running (as of Nov 23):**
-- Stage-2 seed 4: A is done, B and C are running.
-- Condition D: stage 1, then the belief-only switch, 3 seeds each.
+- C beats A (p = 0.001) and B beats A (p = 0.03). C vs B is not significant (2.2 points, p = 0.16), but without the belief reward B's beliefs drift further from the exact posterior (belief error 0.144 vs 0.114).
+- The action uses the belief: replacing it with equal odds costs C 11 points, and replacing it with the exact posterior adds 8. The scouting report also reaches the action directly, not only through the belief.
+- Two-step (the action sees the belief but not the report) costs about 4 points (B 65.0%, C 67.3%), and the action then depends on the belief much more.
+- Training-opponent count and variety (C): one opponent gives 57% on the test opponents (97% on its own), below the report-blind baseline. Four near-identical opponents give 57%, four random ones 65%, and four spread-out ones 71%, the same as all sixteen. The best single predictor of a run's test score is how close the test opponents are to its nearest training opponent (r = 0.80 over 21 runs).
 
 ## Layout
 
 ```
 belief_poker/
   leduc.py         exact game, best response, posteriors, CFR+, card swap / counterfactual belief (D)
-  opponents.py     scripted opponent profiles and the opponent sets
+  opponents.py     scripted opponent profiles, the opponent sets and the --train-set variants
+  families.json    the random opponent sets every run used (loaded by opponents.py)
   prompts.py       prompt text and response templates
-  policy.py        LM policy with constrained sampling (exact log-probs)
-  sft.py           supervised warm start
-  train_ppo.py     PPO: conditions A-D, stages 1-3 (docstring explains each)
+  policy.py        LM policy with constrained sampling (exact log-probs); one-step and two-step modes
+  bottleneck.py    best play when the action sees only (game state, message): two-step ceilings and warm start
+  sft.py           supervised warm start (belief, action and two-step formats)
+  train_ppo.py     PPO: conditions A-D, stages 1-3, --two-step, --train-set (docstring explains each)
   evaluate.py      exhaustive evaluation on all 288 situations (metric glossary in the docstring)
+  report_test.py   scouting-report test: swap or remove the report and measure the change in beliefs and actions
   report.py        one-row-per-run table for a launch directory
   smoke_checks.py  GPU preflight
-  tests/           CPU tests: python3 tests/test_leduc.py; python3 tests/test_evaluate.py
-  slurm/           job.sbatch (generic 1-GPU job), launch.sh (warm starts + stages 1-2),
-                   launch_adapt.sh (stage 3), smoke*.sh
+  requirements.txt pinned package versions
+  tests/           CPU tests (python3 belief_poker/tests/test_*.py)
+  slurm/           job.sbatch (generic 1-GPU job), launch*.sh (one per experiment), smoke*.sh
   setup/           setup_env.sh: venv + model download (Torch login node)
-  analysis/        collect.py (Torch), summarize.py, s3_detail.py
-results/v1/
-  runs/<run>/eval_*.json   every evaluation (final + snapshots during training)
-  results_v1.json          all evals plus training-log rows, made by analysis/collect.py
-  summary.json             per-condition means across seeds (analysis/summarize.py)
-  jobs.txt, rounds.json    Slurm job ids and round counts
+  analysis/        paper_results.py (tables + figures), bottleneck_ceiling.py, report_summary.py,
+                   summarize.py, s3_detail.py, collect.py (Torch)
+results/
+  paper/           tables.md, numbers.json, fig_*.png (made by analysis/paper_results.py)
+  v1/runs/         warm starts; stage 1 and stage 2 for A, B, C (and D in stage 1); stage 3
+  v1_report/       scouting-report test, one JSON per run
+  v2/runs/         two-step: warm start and stage-2 B and C
+  v3/runs/         training-opponent count (subN) and variety (narrow4, wide4); A seeds 5-6
 ```
 
-Run names are `s<stage>_<condition>[_<reward>]_seed<n>`, for example `s2_C_seed1` and `s3_C_belief_only_seed2`.
+Each run directory holds `eval_final.json` (the final evaluation, K = 12 samples per situation), `eval_round*.json` (evaluations during training) and `done.json` (rounds, hands, wall time).
 
-The results snapshot was taken on Nov 23 at about 4:40 pm ET. LoRA adapters (127 MB each) and wandb files are not in the repo.
+Run names are `s<stage>_<condition>[_2step][_<train set>][_<reward>]_seed<n>`, for example `s2_C_seed1`, `s2_C_2step_seed2`, `s2_C_wide4_seed3` and `s3_C_belief_only_seed2`.
+
+LoRA adapters (127 MB each) and wandb files are not in the repo. The base model is [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) on Hugging Face.
 
 ## Main metrics
 
@@ -141,9 +150,26 @@ sbatch --export=ALL,CODE=$ROOT/code_snapshots/v1_beliefuse -J bp-s3_D_belief_onl
   --max-rounds 40 --budget-hours 2 --epochs 1 --eval-every-min 12 --final-K 12
 ```
 
-Without Torch, the CPU tests and the analysis scripts run locally:
+Two-step runs (`results/v2`) and the training-opponent runs (`results/v3`):
 
 ```bash
-python3 belief_poker/analysis/summarize.py results/v1
-python3 belief_poker/analysis/s3_detail.py
+# two-step warm start, then stage 2 for B and C
+sbatch --export=ALL,CODE=$ROOT/code_snapshots/v2 -J bp-sft-twostep -t 2:00:00 \
+  $ROOT/code_snapshots/v2/slurm/job.sbatch sft.py --mode twostep --out $ROOT/runs/v2/sft_twostep
+SEEDS="1 2 3" bash $ROOT/code_snapshots/v2/slurm/launch_twostep.sh
+
+# opponent count (A and C on sub1-sub8), variety (C on narrow4 and wide4), A seeds 5-6
+SEEDS="1 2" bash $ROOT/code_snapshots/v3/slurm/launch_opps.sh
+SEEDS="3" COUNTS="4" COUNT_CONDS="C" A_SEEDS="" bash $ROOT/code_snapshots/v3/slurm/launch_opps.sh
+```
+
+## Without a GPU
+
+The CPU tests, the exact baselines and every table and figure run locally from the saved evaluations (Python 3.9+; matplotlib only for the figures):
+
+```bash
+for t in belief_poker/tests/test_*.py; do python3 $t || break; done
+python3 belief_poker/analysis/paper_results.py           # results/paper/tables.md, numbers.json, fig_*.png
+python3 belief_poker/analysis/bottleneck_ceiling.py      # report-blind and two-step ceilings
+python3 belief_poker/analysis/report_summary.py results/v1_report
 ```

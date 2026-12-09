@@ -2,6 +2,10 @@
 
 Belief mode response:  "Belief: J=<d1> Q=<d2> K=<d3>\nAction: <word>"
 Action mode response:  "Action: <word>"
+Two-step mode: two calls per decision in the belief format. Step 1 sees the scouting report
+and writes the digits; step 2 sees no report (prompts.NO_REPORT), gets those digits as written
+text and picks the action. The report can then reach the action only through the digits.
+sample() and score() keep the one-call interface: digits come from step 1, the action from step 2.
 
 Only the three digits (restricted to '0'..'9') and the action word (restricted to the
 legal words) are sampled. The policy is exactly the product of those restricted
@@ -26,8 +30,9 @@ MODEL_ID = os.environ.get("BP_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
 class LMPolicy:
     def __init__(self, mode, init_adapter=None, lora_r=16, lora_alpha=32, device="cuda",
                  grad_ckpt=True, model_id=MODEL_ID):
-        assert mode in ("belief", "action")
+        assert mode in ("belief", "action", "twostep")
         self.mode, self.device = mode, device
+        self.fmt = "belief" if mode == "twostep" else mode  # response format of each model call
         tok = AutoTokenizer.from_pretrained(model_id)
         tok.padding_side = "left"
         self.tok = tok
@@ -57,11 +62,11 @@ class LMPolicy:
             ids = enc(" " + w)
             assert len(ids) == 1, f"' {w}' is not one token: {ids}"
             self.word_ids[w] = ids[0]
-        self.prefix_ids = enc(P.RESPONSE_PREFIX[mode])
-        self.segment_ids = [enc(s) for s in P.SEGMENTS[mode]]
+        self.prefix_ids = enc(P.RESPONSE_PREFIX[self.fmt])
+        self.segment_ids = [enc(s) for s in P.SEGMENTS[self.fmt]]
         # Response layout after the prompt (which already ends with the prefix):
         # belief: d1 S1 d2 S2 d3 S3 act ; action: act
-        if mode == "belief":
+        if self.fmt == "belief":
             lens = [len(s) for s in self.segment_ids]
             self.digit_offsets = [0, 1 + lens[0], 2 + lens[0] + lens[1]]
             self.action_offset = 3 + sum(lens)
@@ -77,14 +82,14 @@ class LMPolicy:
         k = (key, profile)
         if k not in self._prompt_cache:
             text = self.tok.apply_chat_template(
-                [{"role": "user", "content": P.user_message(key, profile, self.mode)}],
+                [{"role": "user", "content": P.user_message(key, profile, self.fmt)}],
                 tokenize=False, add_generation_prompt=True)
             self._prompt_cache[k] = self.tok.encode(text, add_special_tokens=False) + self.prefix_ids
         return self._prompt_cache[k]
 
     def response_ids(self, key, digits, action):
         word = self.word_ids[L.action_word(key, action)]
-        if self.mode == "action":
+        if self.fmt == "action":
             return [word]
         ids = []
         for d, seg in zip(digits, self.segment_ids):
@@ -96,7 +101,7 @@ class LMPolicy:
         for key, digits, action in [((1, 1, None, (2,), ()), [1, 2, 7], L.CALL),
                                     ((0, 2, 0, (1, 1), ()), [0, 0, 9], L.RAISE),
                                     ((0, 0, None, (), ()), [3, 3, 3], L.CALL)]:
-            text = P.response_text(key, self.mode, digits, action)
+            text = P.response_text(key, self.fmt, digits, action)
             canonical = self.tok.encode(text, add_special_tokens=False)
             piecewise = self.prefix_ids + self.response_ids(key, digits, action)
             assert canonical == piecewise, (text, canonical, piecewise)
@@ -134,9 +139,23 @@ class LMPolicy:
         return sub.log_softmax(-1)
 
     # ------------------------------------------------------------ sampling
-    @torch.no_grad()
     def sample(self, keys, profiles, forced_digits=None, temperature=1.0):
-        """Sample responses for a batch of (key, profile).
+        """Sample responses for a batch of (key, profile); see sample_single for the fields.
+        Two-step: step 1 (skipped when the digits are forced) writes the digits with the report
+        in the prompt, step 2 picks the action from the digits without it."""
+        if self.mode != "twostep":
+            return self.sample_single(keys, profiles, forced_digits, temperature)
+        if forced_digits is None:
+            r1 = self.sample_single(keys, profiles, None, temperature)
+            digits, digit_logp = r1["digits"], r1["digit_logp"]
+        else:
+            digits, digit_logp = [list(d) for d in forced_digits], [[0.0] * 3 for _ in keys]
+        r2 = self.sample_single(keys, [P.NO_REPORT] * len(keys), digits, temperature)
+        return {**r2, "digits": digits, "digit_logp": digit_logp}
+
+    @torch.no_grad()
+    def sample_single(self, keys, profiles, forced_digits=None, temperature=1.0):
+        """Sample one call's responses for a batch of (key, profile).
 
         forced_digits: optional list of 3-digit lists; then only the action is sampled
         and the returned action_probs are exact given those digits.
@@ -148,7 +167,7 @@ class LMPolicy:
         prompts = [self.prompt_ids(k, p) for k, p in zip(keys, profiles)]
         act_ids, act_mask = self.action_token_table(keys)
         digits = digit_logp = None
-        if self.mode == "belief" and forced_digits is not None:
+        if self.fmt == "belief" and forced_digits is not None:
             seqs = [pr + self.response_ids(k, d, L.CALL)[:-1] for pr, k, d in zip(prompts, keys, forced_digits)]
             ids, mask, pos = self._pad(seqs)
             logits = self.model(input_ids=ids, attention_mask=mask, position_ids=pos,
@@ -160,7 +179,7 @@ class LMPolicy:
             out = self.model(input_ids=ids, attention_mask=mask, position_ids=pos,
                              use_cache=True, logits_to_keep=1)
             logits, past, next_pos = out.logits[:, -1], out.past_key_values, pos[:, -1] + 1
-            if self.mode == "belief":
+            if self.fmt == "belief":
                 digit_tensor = torch.tensor(self.digit_ids, device=self.device)
                 ds, lps = [], []
                 for j in range(3):
@@ -204,7 +223,18 @@ class LMPolicy:
 
     # ------------------------------------------------------------ teacher forcing
     def score(self, keys, profiles, digits, actions):
-        """Exact restricted log-probs and entropies of given responses (with grad)."""
+        """Exact restricted log-probs and entropies of given responses (with grad).
+        Two-step: the digit terms come from step 1 (report in the prompt), the action terms
+        from step 2 (no report, the digits written in)."""
+        if self.mode != "twostep":
+            return self.score_single(keys, profiles, digits, actions)
+        s1 = self.score_single(keys, profiles, digits, actions)
+        s2 = self.score_single(keys, [P.NO_REPORT] * len(keys), digits, actions)
+        return {k: v for k, v in s2.items() if k.startswith("action")} | {
+            k: v for k, v in s1.items() if k.startswith("digit")}
+
+    def score_single(self, keys, profiles, digits, actions):
+        """One call's exact restricted log-probs and entropies (with grad)."""
         B = len(keys)
         seqs = [self.prompt_ids(k, p) + self.response_ids(k, d if d is not None else [0, 0, 0], a)
                 for k, p, d, a in zip(keys, profiles, digits if digits is not None else [None] * B, actions)]
@@ -221,7 +251,7 @@ class LMPolicy:
             "action_logp_all": alp_all,
             "action_entropy": -(alp_all.exp() * alp_all).sum(-1),
         }
-        if self.mode == "belief":
+        if self.fmt == "belief":
             dt = torch.tensor(self.digit_ids, device=self.device).expand(B, -1)
             dlp = torch.stack([self._restricted(logits[:, o], dt) for o in self.digit_offsets], 1)  # [B,3,10]
             d = torch.tensor(digits, device=self.device)

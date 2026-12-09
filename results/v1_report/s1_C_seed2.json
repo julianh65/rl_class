@@ -1,0 +1,194 @@
+{
+ "run": "s1_C_seed2",
+ "adapter": "/scratch/jdh566/belief-poker/runs/v1/s1_C_seed2/adapter_final",
+ "K": 12,
+ "seconds": 442.7760283946991,
+ "results": {
+  "honest_caller": {
+   "reports": {
+    "own": "honest_caller",
+    "none": "none",
+    "other": "bluffer"
+   },
+   "metrics": {
+    "own": {
+     "chips": 1.0435800850951136,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.9249634711256269,
+     "card_blind": 0.4381345430696732,
+     "card_benefit": 0.6054455420254403,
+     "exploitability": 2.804619453193336,
+     "raise_rate": 0.7537621332444797,
+     "fold_rate": 0.22958770898210043,
+     "regret_total": 0.08465913929902838,
+     "regret_belief": 0.07355964376918346,
+     "regret_action": 0.011099495529844919,
+     "belief_tv": 0.0718336082750351,
+     "belief_logscore": -0.7757322700489093,
+     "belief_logscore_oracle": -0.7447669782875752,
+     "oracle_chips": 1.0553975785685767,
+     "oracle_gain": 0.01181749347346317,
+     "uniform_chips": 0.5597037477848139,
+     "sensitivity": 0.2382946119559356,
+     "raise_gap": 0.020105893094094118,
+     "fold_gap": -0.0014051204293057343
+    },
+    "none": {
+     "chips": 0.5530666726928384,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.49020336497820743,
+     "card_blind": 0.11071608833359721,
+     "card_benefit": 0.4423505843592412,
+     "exploitability": 2.0126058666781494,
+     "raise_rate": 0.7020251538157477,
+     "fold_rate": 0.17179540350464684,
+     "regret_total": 0.5751725631893744,
+     "regret_belief": 0.47612910367513456,
+     "regret_action": 0.09904345951423982,
+     "belief_tv": 0.2168778238754243,
+     "belief_logscore": -0.9562468654670089,
+     "belief_logscore_oracle": -0.7549194909028165,
+     "oracle_chips": 0.990098676127619,
+     "oracle_gain": 0.43703200343478066,
+     "uniform_chips": 0.48824060791198687,
+     "sensitivity": 0.22435056351257673,
+     "raise_gap": 0.006626457503097865,
+     "fold_gap": 0.011102135417987123
+    },
+    "other": {
+     "chips": 0.8952868260538465,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.7935256930514691,
+     "card_blind": 0.21403430789316003,
+     "card_benefit": 0.6812525181606864,
+     "exploitability": 2.195191296257798,
+     "raise_rate": 0.699303765248497,
+     "fold_rate": 0.21456887046421003,
+     "regret_total": 0.2329523683227617,
+     "regret_belief": 0.3119297519660265,
+     "regret_action": -0.07897738364326481,
+     "belief_tv": 0.16861132835230927,
+     "belief_logscore": -0.896108184205933,
+     "belief_logscore_oracle": -0.7525226750753904,
+     "oracle_chips": 1.0620535845069048,
+     "oracle_gain": 0.16676675845305833,
+     "uniform_chips": 0.4632119823504176,
+     "sensitivity": 0.2524365485757538,
+     "raise_gap": 0.0056060662317175165,
+     "fold_gap": -0.005374032835418072
+    }
+   },
+   "shift": {
+    "none": {
+     "action_shift": 0.1643394023124695,
+     "belief_shift": 0.19612180408192958,
+     "action_shift_fixed": 0.09693319376339278
+    },
+    "other": {
+     "action_shift": 0.07611201043212025,
+     "belief_shift": 0.13578524204705558,
+     "action_shift_fixed": 0.050511536607084725
+    }
+   },
+   "perfect": {
+    "belief_shift": 0.21276734825658294,
+    "action_shift": 0.3873557938311539,
+    "action_shift_fixed": 0.4859897075862848,
+    "sensitivity": 0.6565105153645419
+   }
+  },
+  "bluffer": {
+   "reports": {
+    "own": "bluffer",
+    "none": "none",
+    "other": "honest_caller"
+   },
+   "metrics": {
+    "own": {
+     "chips": 0.13136550755985066,
+     "br": 1.041913515,
+     "frac_of_br": 0.1260810092859297,
+     "card_blind": -0.32685812313233054,
+     "card_benefit": 0.4582236306921812,
+     "exploitability": 1.8877030261092294,
+     "raise_rate": 0.6928438577475785,
+     "fold_rate": 0.23634820816429875,
+     "regret_total": 0.9105479933473917,
+     "regret_belief": 0.2558590709068354,
+     "regret_action": 0.6546889224405563,
+     "belief_tv": 0.13859743298241595,
+     "belief_logscore": -0.9159390305025797,
+     "belief_logscore_oracle": -0.8172891089011269,
+     "oracle_chips": 0.24532103213326703,
+     "oracle_gain": 0.11395552457341637,
+     "uniform_chips": 0.1323299670310261,
+     "sensitivity": 0.24752931295734007,
+     "raise_gap": 0.010667341338635037,
+     "fold_gap": 0.07608524201442533
+    },
+    "none": {
+     "chips": 0.07472942706919335,
+     "br": 1.041913515,
+     "frac_of_br": 0.07172325341148238,
+     "card_blind": -0.32551791248282097,
+     "card_benefit": 0.4002473395520143,
+     "exploitability": 1.973052974616376,
+     "raise_rate": 0.6917334348399669,
+     "fold_rate": 0.20364422034991184,
+     "regret_total": 0.9671840813013807,
+     "regret_belief": 0.3565326712856486,
+     "regret_action": 0.6106514100157321,
+     "belief_tv": 0.2175890916239264,
+     "belief_logscore": -1.0165846872874735,
+     "belief_logscore_oracle": -0.8200329403943741,
+     "oracle_chips": 0.286472920047865,
+     "oracle_gain": 0.21174349297867168,
+     "uniform_chips": 0.03748791749355848,
+     "sensitivity": 0.2180887104996112,
+     "raise_gap": 0.011806396640040961,
+     "fold_gap": 0.08601717196752078
+    },
+    "other": {
+     "chips": -0.00047483130825887176,
+     "br": 1.041913515,
+     "frac_of_br": -0.00045573005957108803,
+     "card_blind": -0.35107462264027295,
+     "card_benefit": 0.3505997913320141,
+     "exploitability": 2.8673764527811976,
+     "raise_rate": 0.7381024457224459,
+     "fold_rate": 0.24311781667923152,
+     "regret_total": 1.0423883536420655,
+     "regret_belief": 0.4389189158987044,
+     "regret_action": 0.6034694377433611,
+     "belief_tv": 0.20894267409662198,
+     "belief_logscore": -1.0542232417791273,
+     "belief_logscore_oracle": -0.8092912711631287,
+     "oracle_chips": 0.20557528910009437,
+     "oracle_gain": 0.20605012040835324,
+     "uniform_chips": 0.027195283969121298,
+     "sensitivity": 0.2328059624494816,
+     "raise_gap": 0.02371507781054008,
+     "fold_gap": 0.08035729561271962
+    }
+   },
+   "shift": {
+    "none": {
+     "action_shift": 0.09155362149028608,
+     "belief_shift": 0.13482275034437097,
+     "action_shift_fixed": 0.054174569792726904
+    },
+    "other": {
+     "action_shift": 0.06660956340609633,
+     "belief_shift": 0.1412877696722547,
+     "action_shift_fixed": 0.04990389879927
+    }
+   },
+   "perfect": {
+    "belief_shift": 0.23562091329178433,
+    "action_shift": 0.4282678952859866,
+    "action_shift_fixed": 0.3372457777830813,
+    "sensitivity": 0.5570831009477368
+   }
+  }
+ }
+}

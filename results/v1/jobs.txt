@@ -53,3 +53,8 @@ s1_D_seed2=24207400
 s3_D_belief_only_seed2=24207401 dep=afterok:24207400
 s1_D_seed3=24207404
 s3_D_belief_only_seed3=24207407 dep=afterok:24207404
+s2_C_seed4=25030296
+s2_C_seed5=25030298
+s2_C_seed6=25030300
+s2_B_seed5=25030301
+s2_B_seed6=25030303

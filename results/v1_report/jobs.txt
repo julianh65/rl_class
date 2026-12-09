@@ -1,0 +1,10 @@
+smoke=25017112
+rt-1=25017117 runs=sft_belief,s1_B_seed1 dep=afterok:25017112
+rt-2=25017118 runs=s1_B_seed2,s1_B_seed3 dep=afterok:25017112
+rt-3=25017121 runs=s1_C_seed1,s1_C_seed2 dep=afterok:25017112
+rt-4=25017122 runs=s1_C_seed3,s1_D_seed1 dep=afterok:25017112
+rt-5=25017125 runs=s1_D_seed2,s1_D_seed3 dep=afterok:25017112
+rt-6=25017127 runs=s2_B_seed1,s2_B_seed2 dep=afterok:25017112
+rt-7=25017130 runs=s2_B_seed3,s2_C_seed1 dep=afterok:25017112
+rt-8=25017131 runs=s2_C_seed2,s2_C_seed3 dep=afterok:25017112
+rt-A=25030286 runs=s2_A_seed1-4 mode=action

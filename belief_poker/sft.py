@@ -4,7 +4,11 @@ Targets per (opponent profile, situation):
   belief digits = exact posterior over the opponent's card, rounded to tenths
   action        = softmax(Q / tau) over legal actions, Q = exact best-response action values
                   against that profile, mixed with 3% uniform (keeps exploration for RL)
-The same data order and step count are used for both output modes.
+Two-step mode (policy.py): the digits are trained in step 1 (report in the prompt) and the action
+in step 2 (no report, the exact rounded posterior written in as the belief). Step 2 cannot know
+the profile, so its Q are the values of the best (situation, belief) -> action rule against the
+whole SFT family (bottleneck.step2_values) instead of the best response to that one profile.
+The same data order and step count are used for all output modes.
 """
 import argparse
 import json
@@ -15,18 +19,22 @@ from pathlib import Path
 
 import torch
 
+import bottleneck as BN
 import common as C
 import leduc as L
 import opponents as O
 from policy import LMPolicy
 
 
-def build_examples(tau, uniform_mix=0.03):
+def build_examples(tau, mode="belief", uniform_mix=0.03):
     ex = []
+    q2 = BN.step2_values(O.SFT_FAMILY) if mode == "twostep" else None
     for prof in O.SFT_FAMILY:
         opp = prof.policy()
         post = L.posteriors(opp)
         _, _, q = L.br_policy(opp)
+        if q2 is not None:
+            q = {key: q2[(prof.name, key)] for key in L.KEYS}
         for key in L.KEYS:
             legal = L.LEGAL[key]
             z = [q[key][a] / tau for a in legal]
@@ -44,7 +52,7 @@ def build_examples(tau, uniform_mix=0.03):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["belief", "action"], required=True)
+    ap.add_argument("--mode", choices=["belief", "action", "twostep"], required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--epochs", type=float, default=2.0)
     ap.add_argument("--batch", type=int, default=32)
@@ -72,7 +80,7 @@ def main():
     if args.base_eval:
         C.log_eval(run, out, "base", 0, lm, [O.X, O.Y, "rock"], [], K=4, n_snippets=2)
 
-    examples = build_examples(args.tau)
+    examples = build_examples(args.tau, args.mode)
     rng = random.Random(args.seed)
     n_steps = int(len(examples) * args.epochs / args.batch)
     if args.max_steps:
@@ -95,11 +103,11 @@ def main():
         for i in range(0, len(batch), args.micro):
             mb = batch[i:i + args.micro]
             s = lm.score([e["key"] for e in mb], [e["profile"] for e in mb],
-                         [e["digits"] for e in mb] if args.mode == "belief" else None, [e["best"] for e in mb])
+                         [e["digits"] for e in mb] if args.mode != "action" else None, [e["best"] for e in mb])
             target = torch.tensor([e["dist"] for e in mb], device=lm.device)
             act_ce = -(target * s["action_logp_all"].clamp_min(-30)).sum(-1).mean()
             loss = act_ce
-            if args.mode == "belief":
+            if args.mode != "action":
                 dig_ce = -s["digit_logp"].mean()
                 loss = loss + dig_ce
                 stats["digit_ce"] += float(dig_ce) * len(mb) / len(batch)

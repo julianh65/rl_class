@@ -1,0 +1,12 @@
+# GPU training and evaluation (versions used for every run; torch built for CUDA 12.8:
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128)
+torch==2.8.0
+transformers==4.57.1
+peft==0.17.1
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface_hub==0.36.2
+numpy==1.26.4
+wandb==0.31.2
+# figures only (analysis/paper_results.py); the CPU tests and tables need nothing beyond Python 3.9+
+matplotlib

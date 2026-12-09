@@ -126,7 +126,7 @@ def test_helpers():
 
 def test_families_and_prompts():
     names = set(O.ALL)
-    assert len(names) == 6 + 6 + 16 + 32
+    assert len(names) == 6 + 6 + 16 + 32 + len(O.VARIANT_SEEDS) * O.N_NEAR
     assert not (set(p.name for p in O.SFT_FAMILY) & set(O.EVAL_STAGE1 + O.EVAL_STAGE2))
     key = (1, 1, None, (2,), ())
     text = P.user_message(key, O.X, "belief")

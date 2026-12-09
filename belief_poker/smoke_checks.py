@@ -1,6 +1,8 @@
-"""GPU preflight: tokenization, sampling vs teacher-forcing consistency, and throughput."""
+"""GPU preflight: tokenization, sampling vs teacher-forcing consistency, and throughput.
+Usage: python smoke_checks.py [modes...]   (default: belief action)"""
 import json
 import random
+import sys
 import time
 
 import torch
@@ -12,7 +14,8 @@ from policy import LMPolicy
 
 def main():
     out = {"gpu": torch.cuda.get_device_name()}
-    for mode in ("belief", "action"):
+    modes = sys.argv[1:] or ["belief", "action"]
+    for mode in modes:
         lm = LMPolicy(mode)
         rng = random.Random(0)
         keys = [rng.choice(L.KEYS) for _ in range(256)]
@@ -30,7 +33,7 @@ def main():
                 s = lm.score(keys[i:i + 32], profs[i:i + 32],
                              r["digits"][i:i + 32] if r["digits"] else None, r["action"][i:i + 32])
                 diffs_a += (s["action_logp"].float().cpu() - torch.tensor(r["action_logp"][i:i + 32])).abs().tolist()
-                if mode == "belief":
+                if mode != "action":
                     diffs_d += (s["digit_logp"].float().cpu() - torch.tensor(r["digit_logp"][i:i + 32])).abs().flatten().tolist()
         out[f"{mode}_action_logp_absdiff_mean"] = sum(diffs_a) / len(diffs_a)
         out[f"{mode}_action_logp_absdiff_max"] = max(diffs_a)
@@ -52,7 +55,10 @@ def main():
         print(json.dumps(out), flush=True)
         del lm
         torch.cuda.empty_cache()
-    assert out["belief_action_logp_absdiff_mean"] < 0.05 and out["belief_digit_logp_absdiff_mean"] < 0.05, out
+    for mode in modes:
+        assert out[f"{mode}_action_logp_absdiff_mean"] < 0.05, out
+        if mode != "action":
+            assert out[f"{mode}_digit_logp_absdiff_mean"] < 0.05, out
     print("SMOKE_CHECKS_OK", flush=True)
 
 

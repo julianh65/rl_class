@@ -1,0 +1,120 @@
+{
+ "run": "s2_A_seed3",
+ "adapter": "/scratch/jdh566/belief-poker/runs/v1/s2_A_seed3/adapter_final",
+ "K": 12,
+ "seconds": 241.02248692512512,
+ "results": {
+  "honest_caller": {
+   "reports": {
+    "own": "honest_caller",
+    "none": "none",
+    "other": "bluffer"
+   },
+   "metrics": {
+    "own": {
+     "chips": 0.6505308924746946,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.5765894931992728,
+     "card_blind": -0.030572664365894786,
+     "card_benefit": 0.6811035568405894,
+     "exploitability": 1.4592197109817686,
+     "raise_rate": 0.5549729532278557,
+     "fold_rate": 0.1688927669335471,
+     "regret_total": 0.47770835575834564
+    },
+    "none": {
+     "chips": 0.3610500355238411,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.32001194625875357,
+     "card_blind": 0.04111040197833096,
+     "card_benefit": 0.31993963354551014,
+     "exploitability": 1.9447009543728708,
+     "raise_rate": 0.675479523622613,
+     "fold_rate": 0.09978830468091966,
+     "regret_total": 0.7671892475382008
+    },
+    "other": {
+     "chips": 0.1875003310995719,
+     "br": 1.1282392415185187,
+     "frac_of_br": 0.1661884502857848,
+     "card_blind": -0.48073601468767635,
+     "card_benefit": 0.6682363457872482,
+     "exploitability": 1.3751644402323138,
+     "raise_rate": 0.37131712963116037,
+     "fold_rate": 0.15078269743869488,
+     "regret_total": 0.9407388939734525
+    }
+   },
+   "shift": {
+    "none": {
+     "action_shift": 0.2754979818861056
+    },
+    "other": {
+     "action_shift": 0.25378862672569463
+    }
+   },
+   "perfect": {
+    "belief_shift": 0.21276734825658294,
+    "action_shift": 0.3873557938311539,
+    "action_shift_fixed": 0.4859897075862848,
+    "sensitivity": 0.6565105153645419
+   }
+  },
+  "bluffer": {
+   "reports": {
+    "own": "bluffer",
+    "none": "none",
+    "other": "honest_caller"
+   },
+   "metrics": {
+    "own": {
+     "chips": 0.4457179523554209,
+     "br": 1.041913515,
+     "frac_of_br": 0.42778785948987413,
+     "card_blind": -0.21305585804375027,
+     "card_benefit": 0.6587738103991712,
+     "exploitability": 1.3751644402323138,
+     "raise_rate": 0.3845110859790901,
+     "fold_rate": 0.1543908438814221,
+     "regret_total": 0.5961955369449858
+    },
+    "none": {
+     "chips": 0.04401301450320419,
+     "br": 1.041913515,
+     "frac_of_br": 0.04224248353588559,
+     "card_blind": -0.3088997029898818,
+     "card_benefit": 0.35291271749308595,
+     "exploitability": 1.9447009543728708,
+     "raise_rate": 0.674563745210449,
+     "fold_rate": 0.0964765108385557,
+     "regret_total": 0.9979005255000235
+    },
+    "other": {
+     "chips": 0.22948010185144063,
+     "br": 1.041913515,
+     "frac_of_br": 0.22024870447278977,
+     "card_blind": -0.35842692676653887,
+     "card_benefit": 0.5879070286179795,
+     "exploitability": 1.4592197109817686,
+     "raise_rate": 0.544557141179428,
+     "fold_rate": 0.19559156277316064,
+     "regret_total": 0.812433400863577
+    }
+   },
+   "shift": {
+    "none": {
+     "action_shift": 0.30176927226714045
+    },
+    "other": {
+     "action_shift": 0.24744039531011724
+    }
+   },
+   "perfect": {
+    "belief_shift": 0.23562091329178433,
+    "action_shift": 0.4282678952859866,
+    "action_shift_fixed": 0.3372457777830813,
+    "sensitivity": 0.5570831009477368
+   }
+  }
+ }
+}

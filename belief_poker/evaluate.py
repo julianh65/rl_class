@@ -79,10 +79,13 @@ def _table(keys, probs, n_rep):
     return out
 
 
-def evaluate_opponent(lm, name, K=4, interventions=True, batch=256):
+def evaluate_opponent(lm, name, K=4, interventions=True, batch=256, report=None):
+    """report: profile whose scouting report goes in the prompt (default: the opponent's own;
+    prompts.NO_REPORT leaves it out). Everything else is measured against the real opponent."""
     ex = exact(name)
+    shown = report or name
     keys = list(L.KEYS)
-    res = lm.sample_many(keys * K, [name] * (len(keys) * K), batch=batch)
+    res = lm.sample_many(keys * K, [shown] * (len(keys) * K), batch=batch)
     table = _table(keys, res["action_probs"], K)
     w = L.infoset_weights(table, ex["opp"])
     wsum = sum(w.values())
@@ -141,7 +144,7 @@ def evaluate_opponent(lm, name, K=4, interventions=True, batch=256):
             forced.update({f"certain_{c}": [d] * len(keys) for c, d in CERTAIN.items()})
             ft = {}
             for fname, digits in forced.items():
-                r = lm.sample_many(keys, [name] * len(keys), batch=batch, forced_digits=digits)
+                r = lm.sample_many(keys, [shown] * len(keys), batch=batch, forced_digits=digits)
                 ft[fname] = _table(keys, r["action_probs"], 1)
             m["oracle_chips"] = L.both_seats(ft["oracle"], ex["opp"])
             m["oracle_gain"] = m["oracle_chips"] - m["chips"]

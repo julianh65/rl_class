@@ -53,8 +53,12 @@ def state_text(key):
     )
 
 
+NO_REPORT = "none"  # pass as the profile name to leave the scouting report out of the prompt
+
+
 def user_message(key, profile_name, mode):
-    return "\n\n".join([RULES, O.describe(O.ALL[profile_name]), state_text(key), FORMAT[mode]])
+    report = [] if profile_name == NO_REPORT else [O.describe(O.ALL[profile_name])]
+    return "\n\n".join([RULES, *report, state_text(key), FORMAT[mode]])
 
 
 def response_text(key, mode, digits, action):

@@ -11,6 +11,10 @@ Conditions:
      that follow. The written belief is then exactly as informative as it claims, so the action
      can only do well by reading it. Other decisions in a forced hand are not trained on chips
      (their return is counterfactual); earlier ones still get the belief reward.
+  --two-step (with B or C): each decision is two model calls (policy.py, mode "twostep").
+     Step 1 sees the scouting report and writes the belief; step 2 sees the game state and
+     that belief but not the report, and picks the action. Rewards and credit assignment are
+     as in B / C: the action is trained on chips, the digits on chips (plus the belief score in C).
 Stages:
   1  train against one opponent (honest_caller, 'X'); evaluate on X, the switch opponent Y
      ('bluffer') and other held-out profiles
@@ -125,7 +129,10 @@ def resubmit(limit):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cond", choices=["A", "B", "C", "D"], required=True)
+    ap.add_argument("--two-step", action="store_true", help="B or C: the action sees the belief, not the report")
     ap.add_argument("--stage", type=int, choices=[1, 2, 3], required=True)
+    ap.add_argument("--train-set", default="", help="stage 2: subN, wideN or narrowN (see opponents.py); "
+                    "default is all 16 training opponents")
     ap.add_argument("--reward", choices=["chips", "belief_only"], default="chips")
     ap.add_argument("--init-adapter", required=True)
     ap.add_argument("--out", required=True)
@@ -155,6 +162,7 @@ def main():
         args.max_rounds = int(json.loads(Path(args.rounds_file).read_text())[str(args.stage)])
 
     mode = "action" if args.cond == "A" else "belief"
+    assert not args.two_step or args.cond in ("B", "C"), "--two-step needs condition B or C"
     belief_coef = args.belief_coef if args.cond in ("C", "D") else 0.0
     belief_only = args.reward == "belief_only"
     if belief_only:
@@ -164,13 +172,18 @@ def main():
     force_p = args.force_prob if (args.cond == "D" and not belief_only) else 0.0
     train_names = {1: O.TRAIN_SETS["x"], 2: O.TRAIN_SETS["family"], 3: [O.Y]}[args.stage]
     eval_names = {1: O.EVAL_STAGE1, 2: O.EVAL_STAGE2, 3: [O.Y, O.X, "trapper"]}[args.stage]
+    if args.train_set:
+        assert args.stage == 2, "--train-set is a stage-2 option"
+        train_names = O.train_set(args.train_set, args.seed)
+        # the 12 test opponents plus up to four of this run's own training opponents
+        eval_names = list(O.NAMED) + [p.name for p in O.HELDOUT] + train_names[:4]
     if args.eval_names:
         eval_names = args.eval_names.split(",")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     job_start = time.time()
 
-    lm = LMPolicy(mode, init_adapter=args.init_adapter)
+    lm = LMPolicy("twostep" if args.two_step else mode, init_adapter=args.init_adapter)
     opt = torch.optim.AdamW(lm.params, lr=args.lr, weight_decay=0.0)
     base_chips, base_belief, base_forced = Baseline(), Baseline(), Baseline()
     state_path = out / "state.pt"
@@ -193,11 +206,15 @@ def main():
         C.seed_all(args.seed)
         rng = random.Random(args.seed)
     config = vars(args) | {"mode": mode, "train_names": train_names, "eval_names": eval_names,
+                           "train_diversity": O.diversity(train_names),
                            "model": MODEL_ID}
-    run_name = f"s{args.stage}_{args.cond}" + (f"_{args.reward}" if args.stage == 3 else "") + f"_seed{args.seed}"
+    run_name = (f"s{args.stage}_{args.cond}" + ("_2step" if args.two_step else "")
+                + (f"_{args.train_set}" if args.train_set else "")
+                + (f"_{args.reward}" if args.stage == 3 else "") + f"_seed{args.seed}")
     run = C.init_wandb(out, run_name, f"stage{args.stage}", config,
-                       tags=[f"stage{args.stage}", f"cond{args.cond}", mode, args.reward])
-    print(json.dumps({"event": "loaded", "gpu": torch.cuda.get_device_name(), "mode": mode,
+                       tags=[f"stage{args.stage}", f"cond{args.cond}", mode, args.reward]
+                       + (["twostep"] if args.two_step else []))
+    print(json.dumps({"event": "loaded", "gpu": torch.cuda.get_device_name(), "mode": lm.mode,
                       "train": train_names, "eval": eval_names}), flush=True)
 
     def checkpoint(tag=None):
@@ -359,7 +376,7 @@ def main():
                "train/hands": st["hands"], "train/decisions": st["decisions"],
                "train/train_hours": st["train_seconds"] / 3600, "train/round_seconds": round_s,
                "train/rollout_seconds": rollout_s, "train/kl_skips": sum(diag["kl_skips"]),
-               "train/epochs_done": epoch + 1}
+               "train/epochs_done": epoch + 1, "train/max_mem_gb": torch.cuda.max_memory_allocated() / 2**30}
         for k, v in diag.items():
             if k != "kl_skips":
                 row[f"train/{k}"] = float(np.mean(v))

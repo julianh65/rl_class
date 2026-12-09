@@ -1,0 +1,692 @@
+{
+ "baselines": {
+  "best response": 100.0,
+  "report-blind best (one fixed strategy, fit on the 16 training opponents)": 60.188396123695384,
+  "always raise": 39.642881261995896,
+  "Nash (CFR+, 1000 iterations)": 22.341113275394306
+ },
+ "groups": {
+  "warm start (action)": [
+   {
+    "run": "sft_action",
+    "test": 50.009624575010655,
+    "train": NaN,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 0,
+    "diversity": NaN,
+    "nearest": NaN
+   }
+  ],
+  "warm start (belief)": [
+   {
+    "run": "sft_belief",
+    "test": 52.544231394781185,
+    "train": NaN,
+    "uniform": 38.21022829247729,
+    "oracle": 62.85496909136587,
+    "belief_tv": 0.10551059571846715,
+    "n_train": 0,
+    "diversity": NaN,
+    "nearest": NaN
+   }
+  ],
+  "A": [
+   {
+    "run": "s2_A_seed1",
+    "test": 64.86865084955602,
+    "train": 90.97176332848235,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_A_seed2",
+    "test": 64.24026929599961,
+    "train": 93.32718860769137,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_A_seed3",
+    "test": 68.57356269768171,
+    "train": 93.14271606497617,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_A_seed4",
+    "test": 63.88797931162659,
+    "train": 93.75844699574932,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_A_seed5",
+    "test": 67.38830210473266,
+    "train": 92.38416132217321,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_A_seed6",
+    "test": 63.52546118154926,
+    "train": 93.57767512283951,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   }
+  ],
+  "B": [
+   {
+    "run": "s2_B_seed1",
+    "test": 64.76613574032933,
+    "train": 85.11018652053292,
+    "uniform": 62.90008367988245,
+    "oracle": 74.59936848195163,
+    "belief_tv": 0.1657030915126786,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_seed2",
+    "test": 67.52823839966585,
+    "train": 87.98800179611834,
+    "uniform": 59.7939875350428,
+    "oracle": 73.0577233247206,
+    "belief_tv": 0.14523489381690577,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_seed3",
+    "test": 67.9672686821924,
+    "train": 87.64864265783478,
+    "uniform": 62.33969585637588,
+    "oracle": 76.82103520915787,
+    "belief_tv": 0.17531099301519498,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_seed4",
+    "test": 71.1832468019956,
+    "train": 87.26174595484221,
+    "uniform": 58.584413180227074,
+    "oracle": 78.92251387806454,
+    "belief_tv": 0.11949203999084126,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_seed5",
+    "test": 70.95046270381425,
+    "train": 85.908127742487,
+    "uniform": 63.38997310600244,
+    "oracle": 79.01349184000206,
+    "belief_tv": 0.13377770748955864,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_seed6",
+    "test": 71.40645520086962,
+    "train": 88.54939850219978,
+    "uniform": 61.04630329961427,
+    "oracle": 81.96118393406205,
+    "belief_tv": 0.12746716497174068,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   }
+  ],
+  "C": [
+   {
+    "run": "s2_C_seed1",
+    "test": 71.3449247308653,
+    "train": 90.14643325173893,
+    "uniform": 59.08377799626388,
+    "oracle": 79.6005813084445,
+    "belief_tv": 0.1169652448123879,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_seed2",
+    "test": 73.31567787028389,
+    "train": 88.6443418177131,
+    "uniform": 62.48836911540549,
+    "oracle": 79.53536564218696,
+    "belief_tv": 0.11605913892265561,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_seed3",
+    "test": 71.41460967180848,
+    "train": 88.29392280950815,
+    "uniform": 58.2420560405047,
+    "oracle": 77.68643325271388,
+    "belief_tv": 0.10627016930963117,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_seed4",
+    "test": 69.57328294522183,
+    "train": 89.51223536323761,
+    "uniform": 58.76409327175886,
+    "oracle": 78.83930101879179,
+    "belief_tv": 0.1048861048609638,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_seed5",
+    "test": 67.67839943768149,
+    "train": 87.81408976606545,
+    "uniform": 56.429552650612806,
+    "oracle": 77.95775982948521,
+    "belief_tv": 0.12397582408375783,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_seed6",
+    "test": 73.56165344034767,
+    "train": 86.14493094468342,
+    "uniform": 66.12164008806332,
+    "oracle": 82.36156460115579,
+    "belief_tv": 0.11731658417497466,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   }
+  ],
+  "warm start (two-step)": [
+   {
+    "run": "sft_twostep",
+    "test": 52.197893977879104,
+    "train": NaN,
+    "uniform": 31.118677385916655,
+    "oracle": 61.87627766669594,
+    "belief_tv": 0.08815790931496949,
+    "n_train": 0,
+    "diversity": NaN,
+    "nearest": NaN
+   }
+  ],
+  "B two-step": [
+   {
+    "run": "s2_B_2step_seed1",
+    "test": 64.60422835069826,
+    "train": 84.66081350844686,
+    "uniform": 51.359141761444434,
+    "oracle": 73.0151429730196,
+    "belief_tv": 0.12037258091231941,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_2step_seed2",
+    "test": 64.33613213903806,
+    "train": 82.68815433557265,
+    "uniform": 48.36109741079732,
+    "oracle": 70.32104895986697,
+    "belief_tv": 0.13126638978303204,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_B_2step_seed3",
+    "test": 66.09694109297575,
+    "train": 80.90495084818163,
+    "uniform": 50.34906145304007,
+    "oracle": 71.05385578403178,
+    "belief_tv": 0.1307311957528886,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   }
+  ],
+  "C two-step": [
+   {
+    "run": "s2_C_2step_seed1",
+    "test": 68.73360417523533,
+    "train": 80.05925489616608,
+    "uniform": 44.604551346857185,
+    "oracle": 78.63638781496384,
+    "belief_tv": 0.0988274773853205,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_2step_seed2",
+    "test": 64.71195527926642,
+    "train": 83.91436045538104,
+    "uniform": 50.20447419814618,
+    "oracle": 76.65207957357929,
+    "belief_tv": 0.10505813654571855,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   },
+   {
+    "run": "s2_C_2step_seed3",
+    "test": 68.56463845896806,
+    "train": 80.2926170713124,
+    "uniform": 48.29325764137259,
+    "oracle": 75.9991537633148,
+    "belief_tv": 0.0994430532889094,
+    "n_train": 16,
+    "diversity": 2.2325,
+    "nearest": 1.4666666666666668
+   }
+  ],
+  "A sub1": [
+   {
+    "run": "s2_A_sub1_seed1",
+    "test": 58.07999595598445,
+    "train": 94.96874351417627,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 1,
+    "diversity": 0.0,
+    "nearest": 2.7708333333333335
+   },
+   {
+    "run": "s2_A_sub1_seed2",
+    "test": 51.053963219902876,
+    "train": 95.03699227039559,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 1,
+    "diversity": 0.0,
+    "nearest": 2.1375
+   }
+  ],
+  "A sub2": [
+   {
+    "run": "s2_A_sub2_seed1",
+    "test": 60.72587779270384,
+    "train": 92.75716447103525,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 2,
+    "diversity": 3.75,
+    "nearest": 1.9333333333333333
+   },
+   {
+    "run": "s2_A_sub2_seed2",
+    "test": 62.33068573922475,
+    "train": 88.78233047299086,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 2,
+    "diversity": 2.5,
+    "nearest": 1.8625
+   }
+  ],
+  "A sub4": [
+   {
+    "run": "s2_A_sub4_seed1",
+    "test": 66.44171974662348,
+    "train": 93.09108799450068,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 4,
+    "diversity": 2.75,
+    "nearest": 1.7708333333333333
+   },
+   {
+    "run": "s2_A_sub4_seed2",
+    "test": 67.62830083019458,
+    "train": 90.49449119636851,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 4,
+    "diversity": 2.058333333333333,
+    "nearest": 1.7166666666666666
+   }
+  ],
+  "A sub8": [
+   {
+    "run": "s2_A_sub8_seed1",
+    "test": 63.294351188782315,
+    "train": 89.29136963045117,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 8,
+    "diversity": 2.369642857142857,
+    "nearest": 1.6208333333333333
+   },
+   {
+    "run": "s2_A_sub8_seed2",
+    "test": 62.91322282725215,
+    "train": 87.52715720018091,
+    "uniform": NaN,
+    "oracle": NaN,
+    "belief_tv": NaN,
+    "n_train": 8,
+    "diversity": 2.064285714285714,
+    "nearest": 1.6
+   }
+  ],
+  "C sub1": [
+   {
+    "run": "s2_C_sub1_seed1",
+    "test": 56.88939329343599,
+    "train": 98.40770480401225,
+    "uniform": 43.26200795742799,
+    "oracle": 63.14595377242153,
+    "belief_tv": 0.162671301677601,
+    "n_train": 1,
+    "diversity": 0.0,
+    "nearest": 2.7708333333333335
+   },
+   {
+    "run": "s2_C_sub1_seed2",
+    "test": 57.089805236561396,
+    "train": 96.12236731236979,
+    "uniform": 40.22712433940734,
+    "oracle": 64.42687796138982,
+    "belief_tv": 0.1173810756066894,
+    "n_train": 1,
+    "diversity": 0.0,
+    "nearest": 2.1375
+   }
+  ],
+  "C sub2": [
+   {
+    "run": "s2_C_sub2_seed1",
+    "test": 67.5649876481027,
+    "train": 95.58816424815339,
+    "uniform": 55.80805305478628,
+    "oracle": 76.24719367913069,
+    "belief_tv": 0.11915382376499298,
+    "n_train": 2,
+    "diversity": 3.75,
+    "nearest": 1.9333333333333333
+   },
+   {
+    "run": "s2_C_sub2_seed2",
+    "test": 58.58581749531426,
+    "train": 88.89885209785389,
+    "uniform": 45.336958506458195,
+    "oracle": 66.92676420451153,
+    "belief_tv": 0.10894497236702415,
+    "n_train": 2,
+    "diversity": 2.5,
+    "nearest": 1.8625
+   }
+  ],
+  "C sub4": [
+   {
+    "run": "s2_C_sub4_seed1",
+    "test": 57.721088484282745,
+    "train": 89.5439418726763,
+    "uniform": 47.160649729231295,
+    "oracle": 69.83594304225421,
+    "belief_tv": 0.14206360052688174,
+    "n_train": 4,
+    "diversity": 2.75,
+    "nearest": 1.7708333333333333
+   },
+   {
+    "run": "s2_C_sub4_seed2",
+    "test": 69.70125655441115,
+    "train": 92.0654745539063,
+    "uniform": 57.72549458342773,
+    "oracle": 78.6218450140432,
+    "belief_tv": 0.10886630322584276,
+    "n_train": 4,
+    "diversity": 2.058333333333333,
+    "nearest": 1.7166666666666666
+   },
+   {
+    "run": "s2_C_sub4_seed3",
+    "test": 67.1918625822582,
+    "train": 89.69725610756072,
+    "uniform": 61.04077218187398,
+    "oracle": 75.98703678045533,
+    "belief_tv": 0.11069132351841263,
+    "n_train": 4,
+    "diversity": 2.3666666666666667,
+    "nearest": 1.7625
+   }
+  ],
+  "C sub8": [
+   {
+    "run": "s2_C_sub8_seed1",
+    "test": 67.22422849678898,
+    "train": 85.22542141099058,
+    "uniform": 53.86819350613292,
+    "oracle": 73.61601319092583,
+    "belief_tv": 0.10888468685687855,
+    "n_train": 8,
+    "diversity": 2.369642857142857,
+    "nearest": 1.6208333333333333
+   },
+   {
+    "run": "s2_C_sub8_seed2",
+    "test": 71.07948819431392,
+    "train": 85.5833706755102,
+    "uniform": 60.67092115518143,
+    "oracle": 78.62049608716565,
+    "belief_tv": 0.11835519890848917,
+    "n_train": 8,
+    "diversity": 2.064285714285714,
+    "nearest": 1.6
+   }
+  ],
+  "C narrow4": [
+   {
+    "run": "s2_C_narrow4_seed1",
+    "test": 53.49665041478603,
+    "train": 98.25881856889923,
+    "uniform": 42.359087184774744,
+    "oracle": 66.75841574855276,
+    "belief_tv": 0.16047165839506733,
+    "n_train": 4,
+    "diversity": 0.3833333333333333,
+    "nearest": 2.6375
+   },
+   {
+    "run": "s2_C_narrow4_seed2",
+    "test": 59.36941077674223,
+    "train": 95.82196486004955,
+    "uniform": 42.11750435177261,
+    "oracle": 64.78449429302552,
+    "belief_tv": 0.11326955047690442,
+    "n_train": 4,
+    "diversity": 0.35000000000000003,
+    "nearest": 2.0208333333333335
+   },
+   {
+    "run": "s2_C_narrow4_seed3",
+    "test": 56.601066023945165,
+    "train": 86.56329719273403,
+    "uniform": 48.60537045409911,
+    "oracle": 65.41271736679258,
+    "belief_tv": 0.10179022328041695,
+    "n_train": 4,
+    "diversity": 0.4166666666666667,
+    "nearest": 2.1125
+   }
+  ],
+  "C wide4": [
+   {
+    "run": "s2_C_wide4_seed1",
+    "test": 73.18692496628017,
+    "train": 92.92654580498979,
+    "uniform": 60.804322183851106,
+    "oracle": 81.18871954156533,
+    "belief_tv": 0.13242008368072544,
+    "n_train": 4,
+    "diversity": 3.091666666666667,
+    "nearest": 1.7833333333333332
+   },
+   {
+    "run": "s2_C_wide4_seed2",
+    "test": 70.61588572611245,
+    "train": 91.82521224853295,
+    "uniform": 54.4834236830347,
+    "oracle": 79.98456417284146,
+    "belief_tv": 0.11306135935524166,
+    "n_train": 4,
+    "diversity": 3.0500000000000003,
+    "nearest": 1.7666666666666666
+   },
+   {
+    "run": "s2_C_wide4_seed3",
+    "test": 68.78307890603486,
+    "train": 92.81009932644126,
+    "uniform": 54.41448319310204,
+    "oracle": 76.25196029962223,
+    "belief_tv": 0.11280656490522137,
+    "n_train": 4,
+    "diversity": 2.8333333333333335,
+    "nearest": 1.7833333333333332
+   }
+  ]
+ },
+ "tests": {
+  "C vs A": {
+   "diff": 5.734053775843805,
+   "t": 4.600593322256448,
+   "df": 9.937321277897617,
+   "p": 0.000995421599007278
+  },
+  "B vs A": {
+   "diff": 3.5529303479535344,
+   "t": 2.5783663032468667,
+   "df": 9.425588892088317,
+   "p": 0.028739088063962196
+  },
+  "C vs B": {
+   "diff": 2.1811234278902702,
+   "t": 1.5338000236358034,
+   "df": 9.716565369963897,
+   "p": 0.156970161379675
+  },
+  "B vs B two-step": {
+   "diff": 3.9545340605738204,
+   "t": 3.2464261451077805,
+   "df": 6.768680502444824,
+   "p": 0.014803727673295294
+  },
+  "C vs C two-step": {
+   "diff": 3.811358711544841,
+   "t": 2.3806339584431027,
+   "df": 4.035583040905422,
+   "p": 0.07536767229790728
+  },
+  "C wide4 vs C narrow4": {
+   "diff": 14.372920794318013,
+   "t": 6.769039527382037,
+   "df": 3.716188894776359,
+   "p": 0.003227673095871442
+  },
+  "C wide4 vs C sub4": {
+   "diff": 5.9905606591584615,
+   "t": 1.5499732596544398,
+   "df": 2.4831140194466124,
+   "p": 0.23709265317875913
+  },
+  "C sub4 vs C narrow4": {
+   "diff": 8.382360135159551,
+   "t": 2.083659461384053,
+   "df": 2.8262818637180325,
+   "p": 0.1341177104757089
+  }
+ },
+ "correlations": {
+  "log2(number of training opponents)": 0.653463099580128,
+  "diversity (mean pairwise distance)": 0.6859914350724196,
+  "minus distance from each test opponent to the nearest training opponent": 0.8004201461781484
+ },
+ "report_test": {
+  "A": {
+   "seeds": 4,
+   "opponents": [
+    "honest_caller",
+    "bluffer"
+   ],
+   "score own report": 36.70701449700232,
+   "score no report": 19.522665017319635,
+   "score other report": 13.522765063161168,
+   "action shift, other report": 0.16911949283689537,
+   "action shift, other report, belief held fixed": NaN,
+   "best response action shift, other report": 0.4078118445585702
+  },
+  "B": {
+   "seeds": 3,
+   "opponents": [
+    "honest_caller",
+    "bluffer"
+   ],
+   "score own report": 39.08551259358119,
+   "score no report": 23.452531318001164,
+   "score other report": 14.05823230496682,
+   "action shift, other report": 0.2004304982317257,
+   "action shift, other report, belief held fixed": 0.17936170088505393,
+   "best response action shift, other report": 0.4078118445585702
+  },
+  "C": {
+   "seeds": 3,
+   "opponents": [
+    "honest_caller",
+    "bluffer"
+   ],
+   "score own report": 47.28330518492854,
+   "score no report": 25.8876968984207,
+   "score other report": 16.11031924729852,
+   "action shift, other report": 0.2947444518691674,
+   "action shift, other report, belief held fixed": 0.2619841735299836,
+   "best response action shift, other report": 0.4078118445585702
+  }
+ }
+}
