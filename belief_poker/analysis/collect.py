@@ -1,11 +1,13 @@
-"""Collect every eval file and the every-10-round training log lines of runs/v1 into one JSON.
+"""Collect every eval file and the every-10-round training log lines of one launch into one JSON.
 
-Runs on Torch (reads the Slurm logs): /scratch/jdh566/belief-poker/.venv/bin/python collect.py
-Writes results_v1.json; the copy in results/v1/ of this repo was made this way.
+Runs on Torch (reads the Slurm logs): /scratch/jdh566/belief-poker/.venv/bin/python collect.py [launch=v1]
+Writes runs/<launch>/../../results_<launch>.json; the copies in results/v1, results/v2 and results/v3
+of this repo were made this way.
 """
-import glob, json, os, re
+import glob, json, os, re, sys
 ROOT = "/scratch/jdh566/belief-poker"
-OUT = f"{ROOT}/runs/v1"
+LAUNCH = sys.argv[1] if len(sys.argv) > 1 else "v1"
+OUT = f"{ROOT}/runs/{LAUNCH}"
 KEEP = ["chips", "br", "frac_of_br", "card_benefit", "exploitability", "raise_rate", "fold_rate", "regret_total",
         "regret_belief", "regret_action", "belief_tv", "belief_logscore", "belief_logscore_oracle", "oracle_chips",
         "oracle_gain", "uniform_chips", "sensitivity", "raise_gap", "fold_gap"]
@@ -34,5 +36,5 @@ for d in sorted(glob.glob(f"{OUT}/*/")):
                 except Exception:
                     pass
     data[name] = run
-json.dump(data, open(f"{ROOT}/results_v1.json", "w"))
+json.dump(data, open(f"{ROOT}/results_{LAUNCH}.json", "w"))
 print(len(data), "runs;", sum(len(r["train"]) for r in data.values()), "train rows")

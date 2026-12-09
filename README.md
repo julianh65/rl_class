@@ -82,6 +82,8 @@ results/
   v1_report/       scouting-report test, one JSON per run
   v2/runs/         two-step: warm start and stage-2 B and C
   v3/runs/         training-opponent count (subN) and variety (narrow4, wide4); A seeds 5-6
+  v*/results_v*.json  every evaluation of a launch plus the training-log rows (every 10 rounds:
+                   return, KL, clipping, entropy, belief score), made by analysis/collect.py
 ```
 
 Each run directory holds `eval_final.json` (the final evaluation, K = 12 samples per situation), `eval_round*.json` (evaluations during training) and `done.json` (rounds, hands, wall time).
