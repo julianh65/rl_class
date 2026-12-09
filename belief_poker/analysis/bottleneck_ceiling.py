@@ -12,7 +12,6 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-sys.setrecursionlimit(10000)
 import bottleneck as BN  # noqa: E402
 import leduc as L  # noqa: E402
 import opponents as O  # noqa: E402

@@ -19,7 +19,6 @@ import statistics as st
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-sys.setrecursionlimit(10000)
 import bottleneck as BN  # noqa: E402
 import leduc as L  # noqa: E402
 import opponents as O  # noqa: E402
@@ -33,7 +32,10 @@ NAN = float("nan")
 # ------------------------------------------------------------------ loading
 def final_eval(run_dir):
     path = os.path.join(run_dir, "eval_final.json")
-    return json.load(open(path)) if os.path.exists(path) else None
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
 
 
 def pooled(metrics, names, key="chips"):
@@ -164,9 +166,14 @@ def report_test():
         files = sorted(glob.glob(os.path.join(RES, "v1_report", f"s2_{cond}_seed*.json")))
         if not files:
             continue
-        rows = [json.load(open(f))["results"] for f in files]
+        rows = []
+        for path in files:
+            with open(path) as f:
+                rows.append(json.load(f)["results"])
         opps = list(rows[0])
-        get = lambda f: mean([f(r[o]) for r in rows for o in opps])  # noqa: E731
+
+        def get(fn):
+            return mean([fn(r[o]) for r in rows for o in opps])
         out[cond] = {
             "seeds": len(rows), "opponents": opps,
             "score own report": 100 * get(lambda r: r["metrics"]["own"]["frac_of_br"]),
@@ -269,9 +276,11 @@ def main():
            table(["Comparison", "Difference", "t", "df", "p"],
                  [[k, fmt(v["diff"]), fmt(v["t"], 2), fmt(v["df"], 1), fmt(v["p"], 3)] for k, v in tests.items()]), ""]
 
-    open(os.path.join(OUT, "tables.md"), "w").write("\n".join(md))
-    json.dump({"baselines": base, "groups": GROUPS, "tests": tests, "correlations": corrs, "report_test": rt},
-              open(os.path.join(OUT, "numbers.json"), "w"), indent=1)
+    with open(os.path.join(OUT, "tables.md"), "w") as f:
+        f.write("\n".join(md))
+    with open(os.path.join(OUT, "numbers.json"), "w") as f:
+        json.dump({"baselines": base, "groups": GROUPS, "tests": tests, "correlations": corrs, "report_test": rt},
+                  f, indent=1)
     print("\n".join(md))
     figures(base)
 
@@ -309,6 +318,7 @@ def figures(base):
     ax.set_ylabel("score on test opponents (%)")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig_main.png"), dpi=200)
+    plt.close(fig)
 
     # 2. belief replaced at test time
     fig, ax = plt.subplots(figsize=(5.5, 3.2))
@@ -322,6 +332,7 @@ def figures(base):
     ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper left")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig_belief_swap.png"), dpi=200)
+    plt.close(fig)
 
     # 3. number of training opponents
     fig, ax = plt.subplots(figsize=(5.5, 3.2))
@@ -340,6 +351,7 @@ def figures(base):
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig_count.png"), dpi=200)
+    plt.close(fig)
 
     # 4. variety at 4 opponents
     fig, ax = plt.subplots(figsize=(5.5, 3.2))
@@ -352,6 +364,7 @@ def figures(base):
     ax.set_ylabel("C: score on test opponents (%)")
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig_variety.png"), dpi=200)
+    plt.close(fig)
     print(f"figures written to {OUT}")
 
 
