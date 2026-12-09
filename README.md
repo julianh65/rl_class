@@ -88,7 +88,11 @@ Each run directory holds `eval_final.json` (the final evaluation, K = 12 samples
 
 Run names are `s<stage>_<condition>[_2step][_<train set>][_<reward>]_seed<n>`, for example `s2_C_seed1`, `s2_C_2step_seed2`, `s2_C_wide4_seed3` and `s3_C_belief_only_seed2`.
 
-LoRA adapters (127 MB each) and wandb files are not in the repo. The base model is [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) on Hugging Face.
+The base model is [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) on Hugging Face. LoRA adapters (127 MB each) and wandb files are not in the repo. Eight of the adapters are at [julianh65/belief-poker-lora](https://huggingface.co/julianh65/belief-poker-lora): the three warm starts, one run each of A, B and C (the seed closest to the setup's mean), C two-step and C on the wide four-opponent set. Load one with `LMPolicy(mode, init_adapter=path)`, or pass it to `train_ppo.py --init-adapter`:
+
+```bash
+hf download julianh65/belief-poker-lora --include "C/*" --local-dir adapters   # adapter in adapters/C
+```
 
 ## Main metrics
 
