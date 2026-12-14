@@ -9,4 +9,4 @@ huggingface_hub==0.36.2
 numpy==1.26.4
 wandb==0.31.2
 # figures only (analysis/paper_results.py); the CPU tests and tables need nothing beyond Python 3.9+
-matplotlib
+matplotlib==3.9.4

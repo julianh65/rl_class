@@ -3,33 +3,33 @@
   "best response": 100.0,
   "report-blind best (one fixed strategy, fit on the 16 training opponents)": 60.188396123695384,
   "always raise": 39.642881261995896,
-  "Nash (CFR+, 1000 iterations)": 22.341113275394306
+  "Nash (CFR+, 1000 iterations)": 20.50697261528917
  },
  "groups": {
   "warm start (action)": [
    {
     "run": "sft_action",
     "test": 50.009624575010655,
-    "train": NaN,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "train": null,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 0,
-    "diversity": NaN,
-    "nearest": NaN
+    "diversity": null,
+    "nearest": null
    }
   ],
   "warm start (belief)": [
    {
     "run": "sft_belief",
     "test": 52.544231394781185,
-    "train": NaN,
+    "train": null,
     "uniform": 38.21022829247729,
     "oracle": 62.85496909136587,
     "belief_tv": 0.10551059571846715,
     "n_train": 0,
-    "diversity": NaN,
-    "nearest": NaN
+    "diversity": null,
+    "nearest": null
    }
   ],
   "A": [
@@ -37,9 +37,9 @@
     "run": "s2_A_seed1",
     "test": 64.86865084955602,
     "train": 90.97176332848235,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -48,9 +48,9 @@
     "run": "s2_A_seed2",
     "test": 64.24026929599961,
     "train": 93.32718860769137,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -59,9 +59,9 @@
     "run": "s2_A_seed3",
     "test": 68.57356269768171,
     "train": 93.14271606497617,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -70,9 +70,9 @@
     "run": "s2_A_seed4",
     "test": 63.88797931162659,
     "train": 93.75844699574932,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -81,9 +81,9 @@
     "run": "s2_A_seed5",
     "test": 67.38830210473266,
     "train": 92.38416132217321,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -92,9 +92,9 @@
     "run": "s2_A_seed6",
     "test": 63.52546118154926,
     "train": 93.57767512283951,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 16,
     "diversity": 2.2325,
     "nearest": 1.4666666666666668
@@ -240,13 +240,13 @@
    {
     "run": "sft_twostep",
     "test": 52.197893977879104,
-    "train": NaN,
+    "train": null,
     "uniform": 31.118677385916655,
     "oracle": 61.87627766669594,
     "belief_tv": 0.08815790931496949,
     "n_train": 0,
-    "diversity": NaN,
-    "nearest": NaN
+    "diversity": null,
+    "nearest": null
    }
   ],
   "B two-step": [
@@ -324,9 +324,9 @@
     "run": "s2_A_sub1_seed1",
     "test": 58.07999595598445,
     "train": 94.96874351417627,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 1,
     "diversity": 0.0,
     "nearest": 2.7708333333333335
@@ -335,9 +335,9 @@
     "run": "s2_A_sub1_seed2",
     "test": 51.053963219902876,
     "train": 95.03699227039559,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 1,
     "diversity": 0.0,
     "nearest": 2.1375
@@ -348,9 +348,9 @@
     "run": "s2_A_sub2_seed1",
     "test": 60.72587779270384,
     "train": 92.75716447103525,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 2,
     "diversity": 3.75,
     "nearest": 1.9333333333333333
@@ -359,9 +359,9 @@
     "run": "s2_A_sub2_seed2",
     "test": 62.33068573922475,
     "train": 88.78233047299086,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 2,
     "diversity": 2.5,
     "nearest": 1.8625
@@ -372,9 +372,9 @@
     "run": "s2_A_sub4_seed1",
     "test": 66.44171974662348,
     "train": 93.09108799450068,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 4,
     "diversity": 2.75,
     "nearest": 1.7708333333333333
@@ -383,9 +383,9 @@
     "run": "s2_A_sub4_seed2",
     "test": 67.62830083019458,
     "train": 90.49449119636851,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 4,
     "diversity": 2.058333333333333,
     "nearest": 1.7166666666666666
@@ -396,9 +396,9 @@
     "run": "s2_A_sub8_seed1",
     "test": 63.294351188782315,
     "train": 89.29136963045117,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 8,
     "diversity": 2.369642857142857,
     "nearest": 1.6208333333333333
@@ -407,9 +407,9 @@
     "run": "s2_A_sub8_seed2",
     "test": 62.91322282725215,
     "train": 87.52715720018091,
-    "uniform": NaN,
-    "oracle": NaN,
-    "belief_tv": NaN,
+    "uniform": null,
+    "oracle": null,
+    "belief_tv": null,
     "n_train": 8,
     "diversity": 2.064285714285714,
     "nearest": 1.6
@@ -659,7 +659,7 @@
    "score no report": 19.522665017319635,
    "score other report": 13.522765063161168,
    "action shift, other report": 0.16911949283689537,
-   "action shift, other report, belief held fixed": NaN,
+   "action shift, other report, belief held fixed": null,
    "best response action shift, other report": 0.4078118445585702
   },
   "B": {

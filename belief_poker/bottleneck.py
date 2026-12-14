@@ -4,10 +4,15 @@ In two-step play (train_ppo.py --two-step) step 1 reads the scouting report and 
 guess; step 2 sees only the game state and that guess. A message format maps (opponent,
 infoset) to what step 2 is told; by default it is the rounded card odds the guess should hold.
 
-fit(opps, infos, fmt) finds the best deterministic step-2 rule (infoset, message) -> action
-against a uniform mix of opponents: backward induction with the learner's infosets grouped by
-(key, message). It also returns each group's action values, which give the step-2 warm-start
-targets (sft.py --mode twostep). analysis/bottleneck_ceiling.py uses it for the ceilings of
+fit(opps, infos, fmt) fits a deterministic step-2 rule (infoset, message) -> action against a
+uniform mix of opponents: one pass of backward induction with the learner's infosets grouped by
+(key, message). With the empty message ("none", the report-blind baseline) every opponent is in
+the same group at every infoset and the rule is the exact best response to the mix. With a
+message that changes from one infoset to the next, opponents grouped together now may have been
+played differently earlier, and the pass does not correct the group's weights for that. The rule
+is then a strong strategy and its score is one a two-step player can reach, but it is not proven
+to be the highest possible. fit also returns each group's action values, which give the step-2
+warm-start targets (sft.py --mode twostep). analysis/bottleneck_ceiling.py scores the rule for
 each message format.
 """
 import leduc as L
@@ -65,7 +70,8 @@ def _flat(m):
 
 
 def fit(opps, infos, fmt):
-    """Best deterministic rule (key, message) -> action against a uniform mix of `opps`.
+    """Deterministic rule (key, message) -> action against a uniform mix of `opps`, by one pass of
+    backward induction (exact for the "none" format; see the module docstring for the others).
 
     Returns (choice, q): choice[(key, msg)] = action; q[(key, msg)] = {action: value}, the
     reach-weighted mean value of each action in that group with the rule played afterwards.
@@ -133,7 +139,7 @@ def apply(choice, info, fmt, stats=None):
 
 
 def step2_values(profiles, fmt_name="odds"):
-    """Step-2 warm-start values: {(profile name, key): {action: value}} for the best
+    """Step-2 warm-start values: {(profile name, key): {action: value}} for the
     (key, message) rule fit on `profiles` (O.Profile objects)."""
     fmt = FORMATS[fmt_name]
     opps = [p.policy() for p in profiles]

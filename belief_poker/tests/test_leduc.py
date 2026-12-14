@@ -30,7 +30,7 @@ def test_matches_openspiel_numbers_from_pilot():
 
 def test_nash():
     nash = L.cfr_plus(300)
-    assert L.exploitability(nash) < 0.06
+    assert L.exploitability(nash) < 0.01
     close(L.value0(nash, nash), -0.0856, 0.01)
 
 

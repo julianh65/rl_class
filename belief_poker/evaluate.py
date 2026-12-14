@@ -267,9 +267,12 @@ if __name__ == "__main__":
     ap.add_argument("--opps", default="", help="comma-separated opponent names (overrides --stage)")
     ap.add_argument("--K", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--seed", type=int, default=0, help="seed for the sampled responses")
     ap.add_argument("--out", default="", help="optional JSON path to save full evaluation")
     args = ap.parse_args()
+    import torch
     from policy import LMPolicy
+    torch.manual_seed(args.seed)
     opps = (args.opps.split(",") if args.opps
             else {1: O.EVAL_STAGE1, 2: O.EVAL_STAGE2, 3: [O.Y, O.X, "trapper"]}[args.stage])
     lm = LMPolicy(args.mode, init_adapter=args.adapter, grad_ckpt=False)

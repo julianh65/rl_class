@@ -342,7 +342,10 @@ def project_out_card(pol):
 
 
 def cfr_plus(iters=1500):
-    """Approximate Nash equilibrium (both seats share one table, as in OpenSpiel)."""
+    """Approximate Nash equilibrium by CFR+ (alternating updates, linear averaging).
+
+    Regrets are summed over every node of an information set during a traversal and
+    floored at zero once the traversal ends, so the strategy is fixed within a traversal."""
     regret = {k: {a: 0.0 for a in LEGAL[k]} for k in LEGAL}
     avg = {k: {a: 0.0 for a in LEGAL[k]} for k in LEGAL}
 
@@ -351,25 +354,33 @@ def cfr_plus(iters=1500):
         s = sum(r.values())
         return {a: r[a] / s for a in r} if s > 0 else {a: 1 / len(r) for a in r}
 
-    def walk(n, p0, p1, pc, t):
+    def walk(n, p0, p1, pc, t, upd, delta):
         if n.kind == "terminal":
             return n.ret0
         if n.kind == "chance":
-            return sum(p * walk(c, p0, p1, pc * p, t) for p, c in zip(n.probs, n.children))
+            return sum(p * walk(c, p0, p1, pc * p, t, upd, delta) for p, c in zip(n.probs, n.children))
         s = strat(n.key)
         util, node_v = {}, 0.0
         for a, c in n.children.items():
-            util[a] = walk(c, p0 * s[a], p1, pc, t) if n.player == 0 else walk(c, p0, p1 * s[a], pc, t)
+            util[a] = (walk(c, p0 * s[a], p1, pc, t, upd, delta) if n.player == 0
+                       else walk(c, p0, p1 * s[a], pc, t, upd, delta))
             node_v += s[a] * util[a]
-        me, other = (p0, p1) if n.player == 0 else (p1, p0)
-        sign = 1 if n.player == 0 else -1
-        for a in util:
-            regret[n.key][a] = max(0.0, regret[n.key][a] + other * pc * sign * (util[a] - node_v))
-            avg[n.key][a] += t * me * s[a]
+        if n.player == upd:
+            me, other = (p0, p1) if upd == 0 else (p1, p0)
+            sign = 1 if upd == 0 else -1
+            d = delta.setdefault(n.key, {a: 0.0 for a in util})
+            for a in util:
+                d[a] += other * pc * sign * (util[a] - node_v)
+                avg[n.key][a] += t * me * s[a]
         return node_v
 
     for t in range(1, iters + 1):
-        walk(GAME.root, 1.0, 1.0, 1.0, t)
+        for upd in (0, 1):
+            delta = {}
+            walk(GAME.root, 1.0, 1.0, 1.0, t, upd, delta)
+            for k, d in delta.items():
+                for a in d:
+                    regret[k][a] = max(0.0, regret[k][a] + d[a])
     pol = {}
     for k in LEGAL:
         s = sum(avg[k].values())
