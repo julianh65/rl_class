@@ -237,7 +237,8 @@ def main():
     if rt:
         md += ["## Scouting-report test (opponents: " + ", ".join(next(iter(rt.values()))["opponents"]) + ")", "",
                "Action shift: total variation between the actions with the opponent's own report and with another "
-               "opponent's report. \"Belief held fixed\" forces the belief the model wrote with its own report.", "",
+               "opponent's report. \"Belief held fixed\" sets the belief to the exact card probabilities in both "
+               "cases, so only the direct route from report to action is left.", "",
                table(["Setup", "Seeds", "Score own / none / other report", "Action shift", "Action shift, belief fixed",
                       "Best response action shift"],
                      [[c, v["seeds"], " / ".join(fmt(v[k]) for k in ("score own report", "score no report", "score other report")),

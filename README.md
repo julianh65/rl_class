@@ -113,7 +113,7 @@ Reference points:
 
 ## How to run
 
-All commands below are run from the repository root.
+All commands below are run from the repository root. Steps 3 and 4 need no GPU and no packages beyond Python 3.9+, and finish in seconds. Steps 5 to 7 need one CUDA GPU.
 
 ### 1. Install
 
@@ -175,7 +175,29 @@ WANDB_MODE=disabled python3 belief_poker/train_ppo.py \
 
 Other experiment flags: `--cond A|B|C|D`, `--stage 1|2|3`, `--two-step` (with B or C and a `twostep` warm start), `--train-set sub1|sub2|sub4|sub8|narrow4|wide4` (stage 2), and `--reward belief_only` (stage 3). Restarting the same command resumes from `state.pt`. On completion the run writes `adapter_final/`, `eval_final.json`, and `done.json`.
 
-### 6. Evaluate an adapter
+### 6. Evaluate a published adapter
+
+Eight trained adapters are public at [julianh65/belief-poker-lora](https://huggingface.co/julianh65/belief-poker-lora) (no login needed). Download one and evaluate it on the 12 test opponents:
+
+```bash
+hf download julianh65/belief-poker-lora --include "C/*" --local-dir adapters
+python3 belief_poker/evaluate.py --adapter adapters/C --mode belief --stage 2 --K 12
+```
+
+The first line of output is the test score, `pooled %BR (12 opps): ...`. The evaluation samples 12 responses per situation, so expect the saved value to within about a point. Use `--batch 64` if the GPU runs out of memory.
+
+| Folder | `--mode` | Saved test score |
+|---|---|---|
+| `warm_start_action` | `action` | 50.0% |
+| `warm_start_belief` | `belief` | 52.5% |
+| `warm_start_twostep` | `twostep` | 52.2% |
+| `A` | `action` | 64.9% |
+| `B` | `belief` | 68.0% |
+| `C` | `belief` | 71.3% |
+| `C_twostep` | `twostep` | 68.6% |
+| `C_wide4` | `belief` | 70.6% |
+
+### 7. Evaluate your own run
 
 Exhaustive evaluation across all 288 situations (for `--mode belief`, `action`, or `twostep`):
 
