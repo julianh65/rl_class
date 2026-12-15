@@ -2,7 +2,7 @@
 
 Runs on Torch (reads the Slurm logs): $BP_ROOT/.venv/bin/python belief_poker/analysis/collect.py [launch=v1]
 Writes $BP_ROOT/results_<launch>.json; the copies in results/v1, results/v2 and results/v3
-of this repo were made this way.
+of this repo were made this way (v1 and v3 also had runs that are not in the paper, left out here).
 """
 import glob
 import json

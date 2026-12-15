@@ -69,51 +69,6 @@ def test_sampled_hands_match_exact():
     assert abs(mean - exact) < 0.06, (mean, exact)
 
 
-def test_counterfactual_swap():
-    """Swapping the opponent's card at a learner decision gives returns that match the exact
-    per-card action values, and never breaks the deck (at most two cards of a rank)."""
-    rng = random.Random(1)
-    opp = O.policy(O.X)
-    post = L.posteriors(opp)
-    cardq = L.card_q_values(opp)
-    _, br, _ = L.br_policy(opp)
-    n = 30000
-    hb = L.HandBatch([opp] * n, [i % 2 for i in range(n)], rng)
-    predicted, swapped, to_card = [0.0] * n, set(), [None] * n
-    while True:
-        pend = hb.advance()
-        if not pend:
-            break
-        acts = []
-        for i, (h, node) in enumerate(pend):
-            if h not in swapped:
-                digits, card = L.counterfactual_belief(node.key, post[node.key], rng)
-                assert all(digits[c] == 0 for c in range(3) if post[node.key][c] == 0), (node.key, digits)
-                assert 9 <= sum(digits) <= 10 and digits[card] > 0, digits
-                # swap to a uniformly random possible card, far from the real card distribution,
-                # so a swap that did nothing would fail the value check below
-                card = rng.choice([c for c in range(3) if post[node.key][c] > 0])
-                new = hb.swap_opponent_card(i, card)
-                assert new.key == node.key and new.cards[1 - hb.seats[h]] == card
-                a = rng.choice(new.legal)
-                predicted[h] = cardq[node.key][card][a]
-                swapped.add(h)
-                to_card[h] = card
-            else:
-                a = max(br[node.key], key=br[node.key].get)
-            acts.append(a)
-        hb.apply(acts)
-    assert hb.done
-    for c in range(3):  # per swapped-to card, so errors in opposite directions cannot cancel
-        hs = [h for h in range(n) if to_card[h] == c]
-        gap = sum(hb.returns[h] - predicted[h] for h in hs) / len(hs)
-        assert abs(gap) < 0.12, (c, gap)
-    for h in range(n):
-        node = hb.nodes[h]
-        ranks = list(node.cards) + ([node.public] if node.public is not None else [])
-        assert all(ranks.count(r) <= 2 for r in range(3)), ranks
-
-
 def test_helpers():
     assert L.round_belief([0.07, 0.3, 0.63]) == [1, 3, 6]
     assert L.round_belief([0.0, 0.0, 1.0]) == [0, 0, 9]
@@ -125,8 +80,8 @@ def test_helpers():
 
 def test_families_and_prompts():
     names = set(O.ALL)
-    assert len(names) == 6 + 6 + 16 + 32 + len(O.VARIANT_SEEDS) * O.N_NEAR
-    assert not (set(p.name for p in O.SFT_FAMILY) & set(O.EVAL_STAGE1 + O.EVAL_STAGE2))
+    assert len(names) == 6 + 6 + 16 + 32
+    assert not (set(p.name for p in O.SFT_FAMILY) & set(O.TEST + O.TRAIN))
     key = (1, 1, None, (2,), ())
     text = P.user_message(key, O.X, "belief")
     assert "Legal actions: fold, call, raise." in text and "Your private card: Q." in text

@@ -27,8 +27,7 @@ def main():
             d = json.load(f)
         rows.setdefault(group(d["run"]), []).append(d)
 
-    order = ["sft_belief", "s1_B", "s1_C", "s1_D", "s2_B", "s2_C"]
-    groups = [g for g in order if g in rows] + [g for g in rows if g not in order]
+    groups = sorted(rows)
     first_res = next(iter(rows.values()))[0]["results"]
     opps = list(first_res)
     for opp in opps:
@@ -38,7 +37,7 @@ def main():
         for g in groups:
             rs = [d["results"][opp] for d in rows[g]]
 
-            # action-only runs (condition A) have no belief metrics: those print as nan
+            # action-only runs (setup A) have no belief metrics: those print as nan
             def m(v, k):
                 return mean([r["metrics"][v].get(k, float("nan")) for r in rs])
 

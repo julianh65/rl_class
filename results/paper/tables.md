@@ -58,41 +58,22 @@ Action shift: total variation between the actions with the opponent's own report
 
 1-8: nested random subsets of the 16 training opponents (`--train-set subN`); 16: the main runs.
 
-| Opponents | A test (per seed) | A on own training opponents | C test (per seed) | C on own training opponents | Diversity |
-|---|---|---|---|---|---|
-| 1 | 54.6 (58.1, 51.1) | 95.0 | 57.0 (56.9, 57.1) | 97.3 | 0.00 |
-| 2 | 61.5 (60.7, 62.3) | 90.8 | 63.1 (67.6, 58.6) | 92.2 | 3.12 |
-| 4 | 67.0 (66.4, 67.6) | 91.8 | 64.9 (57.7, 69.7, 67.2) | 90.4 | 2.39 |
-| 8 | 63.1 (63.3, 62.9) | 88.4 | 69.2 (67.2, 71.1) | 85.4 | 2.22 |
-| 16 | 65.4 (64.9, 64.2, 68.6, 63.9, 67.4, 63.5) | 92.9 | 71.1 (71.3, 73.3, 71.4, 69.6, 67.7, 73.6) | 88.4 | 2.23 |
-
-## Variety at 4 training opponents (C)
-
-Narrow: one training opponent plus three near copies. Random: `sub4`. Wide: the four of the 16 that are furthest apart. Diversity: mean pairwise distance between the opponents' nine rates.
-
-| Training set | Seeds | Diversity | Test score | Per seed | On own training opponents |
-|---|---|---|---|---|---|
-| narrow | 3 | 0.38 | 56.5 | 53.5, 59.4, 56.6 | 93.5 |
-| random | 3 | 2.39 | 64.9 | 57.7, 69.7, 67.2 | 90.4 |
-| wide | 3 | 2.99 | 70.9 | 73.2, 70.6, 68.8 | 92.5 |
-
-Correlation of C's test score with, over all 21 C runs:
-
-| Predictor | r |
-|---|---|
-| log2(number of training opponents) | 0.65 |
-| diversity (mean pairwise distance) | 0.69 |
-| minus distance from each test opponent to the nearest training opponent | 0.80 |
+| Opponents | A test (per seed) | A on own training opponents | C test (per seed) | C on own training opponents | C belief error (TV) | C exact odds |
+|---|---|---|---|---|---|---|
+| 1 | 54.6 (58.1, 51.1) | 95.0 | 57.0 (56.9, 57.1) | 97.3 | 0.140 | 63.8 |
+| 2 | 61.5 (60.7, 62.3) | 90.8 | 63.1 (67.6, 58.6) | 92.2 | 0.114 | 71.6 |
+| 4 | 67.0 (66.4, 67.6) | 91.8 | 64.9 (57.7, 69.7, 67.2) | 90.4 | 0.121 | 74.8 |
+| 8 | 63.1 (63.3, 62.9) | 88.4 | 69.2 (67.2, 71.1) | 85.4 | 0.114 | 76.1 |
+| 16 | 65.4 (64.9, 64.2, 68.6, 63.9, 67.4, 63.5) | 92.9 | 71.1 (71.3, 73.3, 71.4, 69.6, 67.7, 73.6) | 88.4 | 0.114 | 79.3 |
 
 ## Significance (Welch's t-test on seed means)
 
-| Comparison | Difference | t | df | p |
-|---|---|---|---|---|
-| C vs A | 5.7 | 4.60 | 9.9 | 0.001 |
-| B vs A | 3.6 | 2.58 | 9.4 | 0.029 |
-| C vs B | 2.2 | 1.53 | 9.7 | 0.157 |
-| B vs B two-step | 4.0 | 3.25 | 6.8 | 0.015 |
-| C vs C two-step | 3.8 | 2.38 | 4.0 | 0.075 |
-| C wide4 vs C narrow4 | 14.4 | 6.77 | 3.7 | 0.003 |
-| C wide4 vs C sub4 | 6.0 | 1.55 | 2.5 | 0.237 |
-| C sub4 vs C narrow4 | 8.4 | 2.08 | 2.8 | 0.134 |
+Paired p: the same comparison as a paired t-test over seeds 1-6, since the runs share seeds.
+
+| Comparison | Difference | t | df | p | Paired p |
+|---|---|---|---|---|---|
+| C vs A | 5.7 | 4.60 | 9.9 | 0.001 | 0.013 |
+| B vs A | 3.6 | 2.58 | 9.4 | 0.029 | 0.058 |
+| C vs B | 2.2 | 1.53 | 9.7 | 0.157 | 0.234 |
+| B vs B two-step | 4.0 | 3.25 | 6.8 | 0.015 | – |
+| C vs C two-step | 3.8 | 2.38 | 4.0 | 0.075 | – |

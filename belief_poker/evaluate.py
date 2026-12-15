@@ -258,31 +258,53 @@ def dump(path, metrics, step, extra_info=None):
         json.dump({"step": step, "metrics": metrics, **(extra_info or {})}, f, indent=1)
 
 
-if __name__ == "__main__":
+def main():
     import argparse
+    import sys
+    import time
     ap = argparse.ArgumentParser(description="Evaluate a saved LoRA adapter on Leduc poker.")
     ap.add_argument("--adapter", required=True)
     ap.add_argument("--mode", choices=["belief", "action", "twostep"], default="belief")
-    ap.add_argument("--stage", type=int, choices=[1, 2, 3], default=2)
-    ap.add_argument("--opps", default="", help="comma-separated opponent names (overrides --stage)")
-    ap.add_argument("--K", type=int, default=12)
-    ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--opps", default="", help="comma-separated opponent names (default: the 12 test opponents "
+                    "and four training opponents)")
+    ap.add_argument("--K", type=int, default=12, help="sampled responses per situation")
+    ap.add_argument("--batch", type=int, default=256, help="prompts per forward pass; lower it to save memory")
+    ap.add_argument("--no-swap", action="store_true", help="skip the runs with a replaced belief (faster)")
+    ap.add_argument("--device", default="", help="cuda or cpu (default: cuda if there is one)")
     ap.add_argument("--seed", type=int, default=0, help="seed for the sampled responses")
     ap.add_argument("--out", default="", help="optional JSON path to save full evaluation")
     args = ap.parse_args()
     import torch
-    from policy import LMPolicy
+    from policy import LMPolicy, device_name
     torch.manual_seed(args.seed)
-    opps = (args.opps.split(",") if args.opps
-            else {1: O.EVAL_STAGE1, 2: O.EVAL_STAGE2, 3: [O.Y, O.X, "trapper"]}[args.stage])
-    lm = LMPolicy(args.mode, init_adapter=args.adapter, grad_ckpt=False)
-    metrics, _ = evaluate(lm, opps, K=args.K, batch=args.batch)
+    opps = args.opps.split(",") if args.opps else O.EVAL
+    unknown = [n for n in opps if n not in O.ALL]
+    if unknown:
+        ap.error(f"unknown opponents {unknown}; choose from {', '.join(O.TEST + O.TRAIN)}")
+    lm = LMPolicy(args.mode, init_adapter=args.adapter, grad_ckpt=False, device=args.device or None)
+    print(f"device: {device_name(lm.device)}", file=sys.stderr, flush=True)
+    metrics, t0 = {}, time.time()
+    for i, name in enumerate(opps, 1):
+        metrics[name], _ = evaluate_opponent(lm, name, args.K, not args.no_swap, args.batch)
+        print(f"[{i}/{len(opps)}] {name}  {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
+    if lm.device == "cuda":
+        print(f"peak GPU memory: {torch.cuda.max_memory_reserved() / 2**30:.1f} GB", file=sys.stderr, flush=True)
     if args.out:
         dump(args.out, metrics, step=0, extra_info={"K": args.K, "adapter": args.adapter, "mode": args.mode})
-    test_names = [n for n in opps if n not in set(O.TRAIN_SETS["family"])] if args.stage == 2 and not args.opps else opps
-    pooled = 100 * sum(metrics[n]["chips"] for n in test_names) / sum(metrics[n]["br"] for n in test_names)
-    print(f"pooled %BR ({len(test_names)} opps): {pooled:.1f}%")
+    test_names = opps if args.opps else O.TEST
+    br = sum(metrics[n]["br"] for n in test_names)
+
+    def pooled(key):
+        return 100 * sum(metrics[n][key] for n in test_names) / br
+    print(f"pooled %BR ({len(test_names)} opps): {pooled('chips'):.1f}%")
+    if "oracle_chips" in metrics[test_names[0]]:
+        print(f"  belief replaced by equal weights: {pooled('uniform_chips'):.1f}%   "
+              f"by the exact probabilities: {pooled('oracle_chips'):.1f}%")
     for n in opps:
         m = metrics[n]
         tv_s = f"  belief_tv={m['belief_tv']:.3f}" if "belief_tv" in m else ""
         print(f"  {n:14s}  chips={m['chips']:+.3f}  %BR={100 * m['frac_of_br']:5.1f}%{tv_s}")
+
+
+if __name__ == "__main__":
+    main()

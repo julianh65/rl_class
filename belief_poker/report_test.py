@@ -19,7 +19,7 @@ report profile's posterior and best-responds to that profile given its stated be
 the best response to T).
 
 Run (GPU), one model load for several runs; finished runs are skipped:
-  python report_test.py --runs-dir ../runs/v1 --out-dir ../runs/v1_report --runs sft_belief s1_C_seed1
+  python report_test.py --runs-dir ../runs/v1 --out-dir ../runs/v1_report --runs s2_B_seed1 s2_C_seed1
 """
 import argparse
 import json

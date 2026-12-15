@@ -446,20 +446,6 @@ class HandBatch:
         self.pending = pending or None
         return pending
 
-    def swap_opponent_card(self, i, card):
-        """Counterfactual: from pending decision i onward the opponent holds `card` (same history).
-        The hand continues from the node of the same infoset where the opponent holds that card;
-        the opponent's later actions and any public card are drawn consistently with it."""
-        h, node = self.pending[i]
-        seat = self.seats[h]
-        for n in GAME.infosets[node.key]:
-            if n.cards[1 - seat] == card:
-                self.pending[i] = (h, n)
-                self.nodes[h] = n
-                self.events[h].append(("swap", card))
-                return n
-        raise ValueError(f"opponent cannot hold {card} at {node.key}")
-
     def apply(self, actions, notes=None):
         assert self.pending is not None and len(actions) == len(self.pending)
         for i, ((h, node), a) in enumerate(zip(self.pending, actions)):
@@ -511,19 +497,3 @@ def round_belief(p, total=10, cap=9):
 def belief_from_digits(d, smooth=0.2):
     s = sum(d) + smooth * len(d)
     return [(x + smooth) / s for x in d]
-
-
-def counterfactual_belief(key, post, rng):
-    """Belief-use training: pick a belief to write into the response and an opponent card drawn
-    from it. The belief is the exact posterior `post` mixed (weight ~ U(0,1)) with a Dirichlet(1)
-    draw over the cards the opponent can hold here, rounded like a stated belief. Returns
-    (digits, card); the card is drawn from the digits, so the stated odds are the true odds."""
-    seat = key[0]
-    feasible = sorted({n.cards[1 - seat] for n in GAME.infosets[key]})
-    g = {c: rng.gammavariate(1.0, 1.0) for c in feasible}
-    s = sum(g.values())
-    lam = rng.random()
-    b = [(1 - lam) * post[c] + lam * g[c] / s if c in g else 0.0 for c in range(3)]
-    digits = round_belief(b)
-    card = rng.choices(range(3), weights=digits)[0]
-    return digits, card

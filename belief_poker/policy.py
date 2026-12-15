@@ -27,10 +27,21 @@ import prompts as P
 MODEL_ID = os.environ.get("BP_MODEL", "Qwen/Qwen3-4B-Instruct-2507")
 
 
+def default_device():
+    """CUDA if there is one, else the CPU. (Apple's MPS is not used: it returned NaN probabilities
+    for left-padded batches with the pinned torch version.)"""
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def device_name(device):
+    return torch.cuda.get_device_name() if str(device).startswith("cuda") else str(device)
+
+
 class LMPolicy:
-    def __init__(self, mode, init_adapter=None, lora_r=16, lora_alpha=32, device="cuda",
+    def __init__(self, mode, init_adapter=None, lora_r=16, lora_alpha=32, device=None,
                  grad_ckpt=True, model_id=MODEL_ID):
         assert mode in ("belief", "action", "twostep")
+        device = device or default_device()
         self.mode, self.device = mode, device
         self.fmt = "belief" if mode == "twostep" else mode  # response format of each model call
         tok = AutoTokenizer.from_pretrained(model_id)

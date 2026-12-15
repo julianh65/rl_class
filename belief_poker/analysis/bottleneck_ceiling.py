@@ -1,8 +1,8 @@
 """Reference scores for two-step play: pooled held-out chips / BR of a fitted rule whose action
 sees only (game state, message), for each message format in bottleneck.FORMATS.
 
-The step-2 rule is fit (bottleneck.fit) on one set of opponents and applied to the 12 stage-2
-held-out opponents; unseen messages use the nearest seen one. Assumes step 1 writes the exact
+The step-2 rule is fit (bottleneck.fit) on one set of opponents and applied to the 12
+test opponents; unseen messages use the nearest seen one. Assumes step 1 writes the exact
 message (e.g. the rounded card odds). The "none" row is exact: the best single strategy that
 ignores the opponent. The other rows are scores a two-step player can reach, not proven maxima
 (see bottleneck.py). CPU only, about a minute for 1000 opponents.

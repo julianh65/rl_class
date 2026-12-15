@@ -23,7 +23,7 @@ import bottleneck as BN
 import common as C
 import leduc as L
 import opponents as O
-from policy import LMPolicy
+from policy import LMPolicy, device_name
 
 
 def build_examples(tau, mode="belief", uniform_mix=0.03):
@@ -62,7 +62,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-steps", type=int, default=0, help="debug: stop early")
     ap.add_argument("--eval-K", type=int, default=8)
-    ap.add_argument("--eval-names", default="", help="comma list; default stage-1 + stage-2 eval sets")
+    ap.add_argument("--eval-names", default="", help="comma list; default is the 12 test opponents and four training opponents")
     ap.add_argument("--base-eval", action="store_true", help="also evaluate the untrained model first")
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
@@ -70,10 +70,10 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     C.seed_all(args.seed)
-    eval_names = args.eval_names.split(",") if args.eval_names else list(dict.fromkeys(O.EVAL_STAGE1 + O.EVAL_STAGE2))
+    eval_names = args.eval_names.split(",") if args.eval_names else list(O.EVAL)
     run = C.init_wandb(out, f"sft_{args.mode}{args.tag}", "sft", vars(args), tags=["sft", args.mode])
     lm = LMPolicy(args.mode)
-    print(json.dumps({"event": "loaded", "gpu": torch.cuda.get_device_name(),
+    print(json.dumps({"event": "loaded", "gpu": device_name(lm.device),
                       "prompt_tokens_example": len(lm.prompt_ids(L.KEYS[0], O.X)),
                       "trainable": sum(p.numel() for p in lm.params)}), flush=True)
 
